@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Acceso bloqueado{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="card border shadow w-100" style="max-width: 440px;">
+
+    <div class="card-header bg-dark text-center py-4 border-bottom-0">
+      <img src="{% static 'logo.png' %}" alt="Mundo Cartas" height="64">
+    </div>
+
+    <div class="card-body p-4 p-md-5 text-center">
+      <h2 class="h4 fw-bold mb-3">Acceso bloqueado temporalmente</h2>
+      <p class="text-muted mb-2">
+        Superaste el máximo de {{ failure_limit }} intentos fallidos de inicio de sesión.
+      </p>
+      <p class="text-muted mb-4">
+        Por seguridad, no podrás volver a intentarlo durante <strong>15 minutos</strong>.
+        Cuando ese tiempo termine podrás ingresar con normalidad.
+      </p>
+      <a href="{% url 'torneo_lista' %}" class="btn btn-dark w-100 py-2">Ver torneos</a>
+    </div>
+    
+  </div>
+</div>
+{% endblock  %}
