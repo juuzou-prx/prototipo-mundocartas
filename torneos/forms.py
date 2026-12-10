@@ -18,12 +18,26 @@ class TorneoForm(forms.ModelForm):
             'hora': forms.TimeInput(format='%H:%M', attrs={'type': 'time'}),
         }
 
+    def fecha_es_pasada(self, fecha, hora):
+        ahora = timezone.localtime().replace(tzinfo=None)
+        return datetime.combine(fecha, hora) < ahora
+
+    def inscritos_activos(self):
+        if self.instance.pk:
+            return self.instance.inscripciones.filter(estado='activa').count()
+        return 0
+
     def clean(self):
         datos = super().clean()
         fecha = datos.get('fecha')
         hora = datos.get('hora')
-        if fecha and hora and ({'fecha', 'hora'} & set(self.changed_data)):
-            ahora = timezone.localtime().replace(tzinfo=None)
-            if datetime.combine(fecha, hora) < ahora:
-                self.add_error('fecha', 'La fecha y hora del torneo no pueden estar en el pasado.')
-        return datos     
+        cupo = datos.get('cupo_maximo')
+
+        cambio_fecha_u_hora = 'fecha' in self.changed_data or 'hora' in self.changed_data
+        if fecha and hora and cambio_fecha_u_hora and self.fecha_es_pasada(fecha, hora):
+            self.add_error('fecha', 'La fecha y hora del torneo no pueden estar en el pasado.')
+
+        inscritos = self.inscritos_activos()
+        if cupo is not None and cupo < inscritos:
+            self.add_error('cupo_maximo', f'No puedes dejar el cupo en {cupo}: ya hay {inscritos} inscritos.')
+        return datos
