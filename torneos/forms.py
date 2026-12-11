@@ -16,6 +16,7 @@ class TorneoForm(forms.ModelForm):
         widgets = {
             'fecha': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'hora': forms.TimeInput(format='%H:%M', attrs={'type': 'time'}),
+            'cupo_maximo': forms.NumberInput(attrs={'min': 2}),
         }
 
     def fecha_es_pasada(self, fecha, hora):
@@ -41,3 +42,9 @@ class TorneoForm(forms.ModelForm):
         if cupo is not None and cupo < inscritos:
             self.add_error('cupo_maximo', f'No puedes dejar el cupo en {cupo}: ya hay {inscritos} inscritos.')
         return datos
+    
+    def clean_cupo_maximo(self):
+        cupo = self.cleaned_data['cupo_maximo']
+        if cupo < 2:
+            raise forms.ValidationError('El cupo debe ser de al menos 2.')
+        return cupo
