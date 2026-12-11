@@ -45,7 +45,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'crispy_bootstrap5',
-    'axes'
+    'axes',
     'usuarios',
     'torneos',
     'inscripciones',
