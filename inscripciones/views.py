@@ -4,7 +4,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.admin.views.decorators import staff_member_required
+from mundocartas.decoradores import staff_requerido
 from django.urls import reverse
 from django.utils import timezone
 from transbank.common.integration_type import IntegrationType
@@ -53,7 +53,7 @@ def cancelar_inscripcion(request, pk):
     return render(request, 'inscripciones/cancelar_inscripcion.html', {'inscripcion': inscripcion})
 
 
-@staff_member_required(login_url='iniciar_sesion')
+@staff_requerido
 def lista_inscritos(request, torneo_id):
     torneo = get_object_or_404(Torneo, pk=torneo_id)
     activas = torneo.inscripciones.filter(estado='activa')
@@ -135,7 +135,7 @@ def pago_exitoso(request):
     pago.save()
     return render(request, 'inscripciones/pago_exitoso.html', {'pago': pago, 'response': response})
 
-@staff_member_required(login_url='iniciar_sesion')
+@staff_requerido
 def cambiar_pago(request, pago_id):
     pago = get_object_or_404(Pago, pk=pago_id)
     if request.method == 'POST':
@@ -152,7 +152,7 @@ def cambiar_pago(request, pago_id):
         pago.save()
     return redirect('lista_inscritos', torneo_id=pago.inscripcion.torneo_id)
 
-@staff_member_required(login_url='iniciar_sesion')
+@staff_requerido
 def cambiar_participacion(request, asistencia_id):
     asistencia = get_object_or_404(Asistencia, pk=asistencia_id)
     if request.method == 'POST':
