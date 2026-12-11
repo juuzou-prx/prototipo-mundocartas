@@ -156,6 +156,7 @@ def pago_exitoso(request):
         return redirect('mis_inscripciones')
     pago.estado = 'pagado'
     pago.fecha_pago = timezone.now()
+    pago.metodo = 'webpay'
     pago.save()
     return render(request, 'inscripciones/pago_exitoso.html', {'pago': pago, 'response': response})
 
@@ -167,11 +168,17 @@ def cambiar_pago(request, pago_id):
             pago.estado = 'pagado'
             pago.fecha_pago = timezone.now()
             pago.registrado_por = request.user
+            pago.metodo = 'manual'
             messages.success(request, 'Pago registrado como pagado.')
+        elif pago.metodo == 'webpay':
+            messages.error(request, 'No puedes revertir un pago hecho con Webpay.')
+            return redirect('lista_inscritos', torneo_id=pago.inscripcion.torneo_id)
         else:
             pago.estado = 'pendiente'
             pago.fecha_pago = None
             pago.registrado_por = None
+            pago.revertido_por = request.user
+            pago.fecha_reversion = timezone.now()
             messages.info(request, 'Pago marcado como pendiente.')
         pago.save()
     return redirect('lista_inscritos', torneo_id=pago.inscripcion.torneo_id)
