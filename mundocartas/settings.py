@@ -118,6 +118,8 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        # cada transaccion bloquea la base al empezar: evita que dos canjes simultaneos gasten los mismos puntos
+        'OPTIONS': {'transaction_mode': 'IMMEDIATE'},
     }
 }
 
