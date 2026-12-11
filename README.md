@@ -96,6 +96,16 @@ Una vez iniciado, abre tu navegador en `http://127.0.0.1:8000/`.
 - **Administrador:** usuario con *Staff status* activado. Para convertir a un usuario en administrador, entra a `/admin/`, abre **Users**, selecciona el usuario y marca **Staff status**. Los administradores gestionan juegos, torneos, inscritos, pagos y asistencia desde el sitio.
 - **Pagos de prueba:** el pago con Webpay funciona en el ambiente de pruebas de Transbank. Para completarlo, usa los datos de tarjeta de prueba que entrega su documentación.
 
+### Cómo se controlan los permisos
+
+El sistema usa **un solo mecanismo de permisos: el *Staff status* (`is_staff`) de Django**.
+
+- Las vistas de administración (juegos, torneos, inscritos, pagos, asistencia, resultados y recompensas) llevan el decorador `@staff_requerido`, definido en `mundocartas/decoradores.py`. Si no hay sesión iniciada, redirige al inicio de sesión; si hay sesión pero el usuario no es *Staff*, muestra la página 403 (acceso denegado).
+- Las plantillas usan `user.is_staff` para mostrar u ocultar las opciones de administración.
+- Para dar o quitar permisos de administrador, entra a `/admin/` → **Users** → marca o desmarca **Staff status**.
+
+**Rol y Perfil son informativos.** Los modelos `Rol` y `Perfil` (app `usuarios`) guardan una etiqueta de rol por usuario (por defecto *Jugador*) y se pueden ver en `/admin/`, pero **no otorgan ni quitan permisos**. Cambiar el rol de un usuario no lo convierte en administrador.
+
 ## Funcionalidades principales
 
 - **Gestión de Usuarios (`usuarios`):** registro de jugadores, inicio y cierre de sesión, perfiles y roles.

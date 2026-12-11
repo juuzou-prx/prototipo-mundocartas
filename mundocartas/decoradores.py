@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 
 
 def staff_requerido(vista):
-    """Reemplaza a @staff_member_required.
+    """Único mecanismo de permisos del proyecto: el Staff status (is_staff) de Django.
     Sin sesión -> login del proyecto. Con sesión pero sin ser staff -> página 403."""
     @wraps(vista)
     def envoltura(request, *args, **kwargs):
