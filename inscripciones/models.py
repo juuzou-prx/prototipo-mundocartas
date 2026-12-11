@@ -10,7 +10,7 @@ class Inscripcion(models.Model):
     ]
 
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='inscripciones')
-    torneo = models.ForeignKey(Torneo, on_delete=models.CASCADE, related_name='inscripciones')
+    torneo = models.ForeignKey(Torneo, on_delete=models.PROTECT, related_name='inscripciones')
     fecha_inscripcion = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=20, choices=ESTADOS, default='activa')
 
