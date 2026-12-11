@@ -13,8 +13,11 @@ from transbank.webpay.webpay_plus.transaction import Transaction
 from torneos.models import Torneo
 from .models import Inscripcion, Pago, Asistencia
 from django.db import transaction
+import logging
+from django.views.decorators.http import require_POST
 
-@login_required
+logger = logging.getLogger(__name__)
+
 @login_required
 def inscribirse(request, torneo_id):
     if request.method == 'POST':
@@ -100,6 +103,7 @@ def _webpay_transaction():
 
 
 @login_required
+@require_POST
 def iniciar_pago(request, inscripcion_id):
     inscripcion = get_object_or_404(Inscripcion, pk=inscripcion_id, usuario=request.user, estado='activa')
     if inscripcion.torneo.estado != 'programado':
@@ -112,51 +116,57 @@ def iniciar_pago(request, inscripcion_id):
     if pago.monto <= 0:
         messages.info(request, 'Este torneo no tiene costo de inscripción.')
         return redirect('mis_inscripciones')
-    request.session['pago_id'] = pago.id
     buy_order = f"i{inscripcion.id}-{int(time.time())}"
-    session_id = str(request.user.id)
     return_url = request.build_absolute_uri(reverse('pago_exitoso'))
     try:
-        tx = _webpay_transaction()
-        response = tx.create(
+        response = _webpay_transaction().create(
             buy_order=buy_order,
-            session_id=session_id,
+            session_id=str(request.user.id),
             amount=pago.monto,
             return_url=return_url,
         )
-        return redirect(f"{response['url']}?token_ws={response['token']}")
-    except Exception as e:
-        messages.error(request, f"Error al iniciar el pago: {e}")
+    except Exception:
+        logger.exception('Error al iniciar el pago de la inscripcion %s', inscripcion.id)
+        messages.error(request, 'No pudimos iniciar el pago. Inténtalo de nuevo más tarde.')
         return redirect('mis_inscripciones')
+    pago.buy_order = buy_order
+    pago.token = response['token']
+    pago.save()
+    return redirect(f"{response['url']}?token_ws={response['token']}")
 
 
 @login_required
 def pago_exitoso(request):
-    pago_id = request.session.pop('pago_id', None)
-    if not pago_id:
-        messages.info(request, 'Este pago ya fue procesado.')
-        return redirect('mis_inscripciones')
-    pago = get_object_or_404(Pago, pk=pago_id, inscripcion__usuario=request.user)
     if request.GET.get('TBK_TOKEN'):
         messages.warning(request, 'Cancelaste el pago.')
         return redirect('mis_inscripciones')
     token = request.GET.get('token_ws')
     if not token:
-        messages.error(request, 'No se recibió el token de Webpay.')
+        messages.error(request, 'No se recibió la información del pago.')
+        return redirect('mis_inscripciones')
+    pago = Pago.objects.filter(token=token, inscripcion__usuario=request.user).first()
+    if pago is None:
+        messages.error(request, 'No encontramos este pago.')
+        return redirect('mis_inscripciones')
+    if pago.estado == 'pagado':
+        messages.info(request, 'Este pago ya fue procesado.')
         return redirect('mis_inscripciones')
     try:
-        tx = _webpay_transaction()
-        response = tx.commit(token)
-        status = response.get('status')
-    except Exception as e:
-        messages.error(request, f"Error al confirmar el pago: {e}")
+        response = _webpay_transaction().commit(token)
+    except Exception:
+        logger.exception('Error al confirmar el pago %s', pago.id)
+        messages.error(request, 'No pudimos confirmar tu pago. Si te cobraron, habla con un administrador.')
         return redirect('mis_inscripciones')
-    if status != 'AUTHORIZED':
-        messages.warning(request, f"El pago no fue autorizado ({status}).")
+    if (response.get('status') != 'AUTHORIZED'
+            or response.get('buy_order') != pago.buy_order
+            or response.get('amount') != pago.monto):
+        logger.warning('Pago %s no valido. Respuesta de Transbank: %s', pago.id, response)
+        messages.error(request, 'El pago no fue autorizado.')
         return redirect('mis_inscripciones')
     pago.estado = 'pagado'
     pago.fecha_pago = timezone.now()
     pago.metodo = 'webpay'
+    pago.authorization_code = response.get('authorization_code', '')
     pago.save()
     return render(request, 'inscripciones/pago_exitoso.html', {'pago': pago, 'response': response})
 
