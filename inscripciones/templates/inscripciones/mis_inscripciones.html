@@ -34,9 +34,12 @@
       <div class="d-grid gap-2">
         <a href="{% url 'torneo_detalle' i.torneo.pk %}" class="btn btn-sm btn-negro">Ver detalles</a>
         {% if i.pago.estado != 'pagado' and i.torneo.costo > 0 and i.torneo.estado == 'programado' %}
-        <a href="{% url 'iniciar_pago' i.pk %}" class="btn btn-sm btn-primary">Pagar con Webpay</a>
+        <form method="post" action="{% url 'iniciar_pago' i.pk %}" class="d-grid">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-primary">Pagar con Webpay</button>
+        </form>
         {% endif %}
-        {% if i.torneo.estado == 'programado' %}
+        {% if i.torneo.estado == 'programado' and i.pago.estado != 'pagado' %}
         <a href="{% url 'cancelar_inscripcion' i.pk %}" class="btn btn-sm btn-outline-danger">Cancelar inscripción</a>
         {% endif %}
       </div>

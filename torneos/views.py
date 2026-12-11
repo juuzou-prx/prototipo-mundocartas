@@ -91,10 +91,14 @@ def torneo_cancelar(request, pk):
 def torneo_eliminar(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
     if request.method == 'POST':
-        if torneo.estado == 'programado' and torneo.inscripciones.filter(estado='activa').exists():
-            messages.error(request, 'No puedes eliminar un torneo programado con jugadores inscritos. Cancélalo primero.')
+        try:
+            torneo.delete()
+            messages.success(request, 'Torneo eliminado correctamente.')
+        except ProtectedError:
+            if torneo.estado == 'cancelado':
+                messages.error(request, 'No puedes eliminar un torneo que tiene inscripciones asociadas.')
+            else:
+                messages.error(request, 'No puedes eliminar un torneo que tiene inscripciones. Cancélalo en su lugar.')
             return redirect('torneo_detalle', pk=torneo.pk)
-        torneo.delete()
-        messages.success(request, 'Torneo eliminado correctamente.')
         return redirect('torneo_lista')
     return render(request, 'torneos/torneo/eliminar.html', {'torneo': torneo})

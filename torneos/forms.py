@@ -1,5 +1,7 @@
 from django import forms
 from .models import Juego, Torneo
+from datetime import datetime
+from django.utils import timezone
 
 
 class JuegoForm(forms.ModelForm):
@@ -15,3 +17,27 @@ class TorneoForm(forms.ModelForm):
             'fecha': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'hora': forms.TimeInput(format='%H:%M', attrs={'type': 'time'}),
         }
+
+    def fecha_es_pasada(self, fecha, hora):
+        ahora = timezone.localtime().replace(tzinfo=None)
+        return datetime.combine(fecha, hora) < ahora
+
+    def inscritos_activos(self):
+        if self.instance.pk:
+            return self.instance.inscripciones.filter(estado='activa').count()
+        return 0
+
+    def clean(self):
+        datos = super().clean()
+        fecha = datos.get('fecha')
+        hora = datos.get('hora')
+        cupo = datos.get('cupo_maximo')
+
+        cambio_fecha_u_hora = 'fecha' in self.changed_data or 'hora' in self.changed_data
+        if fecha and hora and cambio_fecha_u_hora and self.fecha_es_pasada(fecha, hora):
+            self.add_error('fecha', 'La fecha y hora del torneo no pueden estar en el pasado.')
+
+        inscritos = self.inscritos_activos()
+        if cupo is not None and cupo < inscritos:
+            self.add_error('cupo_maximo', f'No puedes dejar el cupo en {cupo}: ya hay {inscritos} inscritos.')
+        return datos
