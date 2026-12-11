@@ -41,10 +41,22 @@ def mis_inscripciones(request):
     ).select_related('torneo__juego')
     return render(request, 'inscripciones/mis_inscripciones.html', {'inscripciones': inscripciones})
 
+def motivo_no_cancelable(inscripcion):
+    if inscripcion.torneo.estado != 'programado':
+        return 'Solo puedes cancelar inscripciones de torneos programados.'
+    if Asistencia.objects.filter(inscripcion=inscripcion, participo=True).exists():
+        return 'No puedes cancelar: tu asistencia ya fue registrada.'
+    if Pago.objects.filter(inscripcion=inscripcion, estado='pagado').exists():
+        return 'No puedes cancelar una inscripción pagada. Habla con un administrador.'
+    return None
 
 @login_required
 def cancelar_inscripcion(request, pk):
     inscripcion = get_object_or_404(Inscripcion, pk=pk, usuario=request.user, estado='activa')
+    motivo = motivo_no_cancelable(inscripcion)
+    if motivo:
+        messages.error(request, motivo)
+        return redirect('mis_inscripciones')
     if request.method == 'POST':
         inscripcion.estado = 'cancelada'
         inscripcion.save()
@@ -88,6 +100,9 @@ def _webpay_transaction():
 @login_required
 def iniciar_pago(request, inscripcion_id):
     inscripcion = get_object_or_404(Inscripcion, pk=inscripcion_id, usuario=request.user, estado='activa')
+    if inscripcion.torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes pagar inscripciones de torneos programados.')
+        return redirect('mis_inscripciones')
     pago = obtener_pago(inscripcion)
     if pago.estado == 'pagado':
         messages.info(request, 'Esta inscripción ya está pagada.')
