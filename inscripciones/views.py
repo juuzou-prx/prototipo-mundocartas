@@ -52,13 +52,20 @@ def cancelar_inscripcion(request, pk):
         return redirect('mis_inscripciones')
     return render(request, 'inscripciones/cancelar_inscripcion.html', {'inscripcion': inscripcion})
 
+def obtener_pago(inscripcion):
+    costo = inscripcion.torneo.costo
+    pago, _ = Pago.objects.get_or_create(inscripcion=inscripcion, defaults={'monto':costo})
+    if pago.estado == 'pendiente' and pago.monto != costo:
+        pago.monto = costo
+        pago.save()
+    return pago
 
 @staff_member_required(login_url='iniciar_sesion')
 def lista_inscritos(request, torneo_id):
     torneo = get_object_or_404(Torneo, pk=torneo_id)
     activas = torneo.inscripciones.filter(estado='activa')
     for i in activas:
-        Pago.objects.get_or_create(inscripcion=i, defaults={'monto': torneo.costo})
+        obtener_pago(i)
         Asistencia.objects.get_or_create(inscripcion=i)
     inscripciones = activas.select_related('usuario', 'pago', 'asistencia')
     return render(request, 'inscripciones/lista_inscritos.html', {
@@ -81,7 +88,7 @@ def _webpay_transaction():
 @login_required
 def iniciar_pago(request, inscripcion_id):
     inscripcion = get_object_or_404(Inscripcion, pk=inscripcion_id, usuario=request.user, estado='activa')
-    pago, _ = Pago.objects.get_or_create(inscripcion=inscripcion, defaults={'monto': inscripcion.torneo.costo})
+    pago = obtener_pago(inscripcion)
     if pago.estado == 'pagado':
         messages.info(request, 'Esta inscripción ya está pagada.')
         return redirect('mis_inscripciones')
