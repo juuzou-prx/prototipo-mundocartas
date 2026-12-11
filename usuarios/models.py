@@ -6,7 +6,8 @@ def rol_jugador_default():
     rol, _ = Rol.objects.get_or_create(nombre='Jugador')
     return rol.id
 
-
+# Las clases Rol y Perfil son informativas: no otorgan ni quitan permisos.
+# Los permisos del sistema dependen solo del Staff status (is_staff) de Django. 
 class Rol(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     def __str__(self):
