@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db import transaction
 from django.core.exceptions import ValidationError
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
@@ -27,10 +28,13 @@ def recompensa_lista(request):
 @require_POST
 def canje_crear(request, pk):
     recompensa = get_object_or_404(Recompensa, pk=pk)
-    canje = CanjeRecompensa(usuario=request.user, recompensa=recompensa)
     try:
-        canje.full_clean()
-        canje.save()
+        with transaction.atomic():
+           
+            get_user_model().objects.select_for_update().get(pk=request.user.pk)
+            canje = CanjeRecompensa(usuario=request.user, recompensa=recompensa)
+            canje.full_clean()
+            canje.save()
         messages.success(request, f'Canjeaste "{recompensa.nombre}" por {canje.puntos_gastados} puntos.')
     except ValidationError as e:
         messages.error(request, ' '.join(e.messages))
@@ -82,11 +86,14 @@ def recompensa_eliminar(request, pk):
 
 @staff_requerido
 def participacion_lista(request):
-    """HU30: cuantos torneos ha jugado cada jugador."""
-    jugadores = (get_user_model().objects.filter(is_staff=False)
-                 .annotate(
-                     jugados=Count('inscripciones', filter=Q(inscripciones__asistencia__participo=True), distinct=True),
-                     inscritos=Count('inscripciones', filter=Q(inscripciones__estado='activa'), distinct=True))
-                 .order_by('-jugados', 'username'))
+    """ cuantos torneos ha jugado cada jugador."""
+    jugadores = list(get_user_model().objects.filter(is_staff=False)
+                     .annotate(
+                         jugados=Count('inscripciones', filter=Q(inscripciones__asistencia__participo=True), distinct=True),
+                         inscritos=Count('inscripciones', filter=Q(inscripciones__estado='activa'), distinct=True))
+                     .order_by('-jugados', 'username'))
+    for j in jugadores:
+        j.saldo = resumen_puntos(j)['disponibles']
+    negativos = [j for j in jugadores if j.saldo < 0]
     return render(request, 'recompensas/participacion.html', {
-        'jugadores': jugadores, 'titulo': 'Participación de jugadores'})
+        'jugadores': jugadores, 'negativos': negativos, 'titulo': 'Participación de jugadores'})

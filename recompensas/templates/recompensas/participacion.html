@@ -3,7 +3,15 @@
 
 {% block content %}
 <h1 class="titulo-seccion mb-3">{{ titulo }}</h1>
-<p class="text-muted mb-4">Sirve para priorizar cupos o beneficios especiales: muestra en cuántos torneos participó realmente cada jugador.</p>
+<p class="text-muted mb-4">Sirve para priorizar cupos o beneficios especiales: muestra en cuántos torneos participó realmente cada jugador y cuántos puntos canjeables le quedan.</p>
+
+{% if negativos %}
+<div class="alert alert-danger mb-4">
+  <strong>Saldos negativos ({{ negativos|length }}):</strong>
+  {% for j in negativos %}{{ j.get_full_name|default:j.username }} ({{ j.saldo }} pts){% if not forloop.last %}, {% endif %}{% endfor %}.
+  Estos jugadores no pueden canjear hasta que se revise su caso (por ejemplo, un pago revertido o una asistencia corregida después de canjear).
+</div>
+{% endif %}
 
 <div class="card tarjeta-tabla">
   <div class="table-responsive">
@@ -13,6 +21,7 @@
           <th>Jugador</th>
           <th>Torneos jugados</th>
           <th>Inscripciones activas</th>
+          <th>Puntos disponibles</th>
         </tr>
       </thead>
       <tbody>
@@ -21,9 +30,10 @@
           <td><a href="{% url 'historial_jugador' j.pk %}">{{ j.get_full_name|default:j.username }}</a></td>
           <td>{{ j.jugados }}</td>
           <td>{{ j.inscritos }}</td>
+          <td>{% if j.saldo < 0 %}<span class="badge bg-danger">{{ j.saldo }}</span>{% else %}{{ j.saldo }}{% endif %}</td>
         </tr>
         {% empty %}
-        <tr><td colspan="3" class="text-center text-muted py-4">Aún no hay jugadores registrados.</td></tr>
+        <tr><td colspan="4" class="text-center text-muted py-4">Aún no hay jugadores registrados.</td></tr>
         {% endfor %}
       </tbody>
     </table>
