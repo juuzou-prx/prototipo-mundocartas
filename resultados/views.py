@@ -7,17 +7,18 @@ from torneos.models import Torneo
 from .forms import ResultadoForm
 from .models import Resultado, Ranking
 from torneos.models import Juego, Torneo
-from django.db.models import Sum
+from .puntos import inscripciones_validas
+from django.db.models import Q, Sum
 from django.contrib.auth import get_user_model
 
 
 def _inscripciones_disponibles(torneo, resultado=None):
-    """Jugadores del torneo que participaron y aun no tienen resultado."""
-    disponibles = Inscripcion.objects.filter(
-        torneo=torneo, estado='activa', asistencia__participo=True, resultado__isnull=True)
+    """Jugadores del torneo que cumplen las reglas de puntos y aun no tienen resultado."""
+    disponibles = inscripciones_validas().filter(torneo=torneo, resultado__isnull=True)
     if resultado is not None:
         # al editar, el jugador actual tambien debe aparecer
-        disponibles = Inscripcion.objects.filter(pk=resultado.inscripcion_id) | disponibles
+        return Inscripcion.objects.filter(
+            Q(pk=resultado.inscripcion_id) | Q(pk__in=disponibles.values('pk'))).select_related('usuario')
     return disponibles.select_related('usuario')
 
 
@@ -97,11 +98,11 @@ def ranking_lista(request):
         'titulo': 'Ranking de jugadores'})
 
 def _contexto_historial(usuario):
-    participaciones = (Inscripcion.objects
-                       .filter(usuario=usuario, asistencia__participo=True)
+    participaciones = (inscripciones_validas()
+                       .filter(usuario=usuario)
                        .select_related('torneo__juego', 'resultado')
                        .order_by('-torneo__fecha', '-torneo__hora'))
-    total = Resultado.objects.filter(inscripcion__usuario=usuario).aggregate(total=Sum('puntos'))['total'] or 0
+    total = Resultado.objects.filter(inscripcion__in=participaciones).aggregate(total=Sum('puntos'))['total'] or 0
     return {'jugador': usuario, 'participaciones': participaciones, 'total_puntos': total}
 
 

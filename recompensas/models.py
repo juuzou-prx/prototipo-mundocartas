@@ -3,12 +3,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Sum
-from inscripciones.models import Inscripcion
 from resultados.models import Resultado
-
-# Para cambiar cuanto se gana, solo se modifican estos valores:
-PUNTOS_POR_INSCRIPCION = 5
-PUNTOS_POR_PODIO = {1: 30, 2: 20, 3: 10}   # posicion: puntos
+from resultados.puntos import PUNTOS_POR_INSCRIPCION, inscripciones_validas
 
 
 class Recompensa(models.Model):
@@ -38,7 +34,10 @@ class CanjeRecompensa(models.Model):
             return
         if not self.recompensa.activa:
             raise ValidationError('Esta recompensa no está disponible.')
-        if resumen_puntos(self.usuario)['disponibles'] < self.recompensa.costo_puntos:
+        disponibles = resumen_puntos(self.usuario)['disponibles']
+        if disponibles < 0:
+            raise ValidationError('Tu saldo de puntos es negativo: no puedes canjear hasta que un administrador lo revise.')
+        if disponibles < self.recompensa.costo_puntos:
             raise ValidationError('No tienes puntos suficientes para esta recompensa.')
 
     def save(self, *args, **kwargs):
@@ -52,10 +51,10 @@ class CanjeRecompensa(models.Model):
 
 
 def resumen_puntos(usuario):
-    """Puntos canjeables del jugador: ganados - gastados."""
-    inscripciones = Inscripcion.objects.filter(usuario=usuario, estado='activa').count()
-    ganados = inscripciones * PUNTOS_POR_INSCRIPCION
-    for r in Resultado.objects.filter(inscripcion__usuario=usuario, posicion__in=PUNTOS_POR_PODIO):
-        ganados += PUNTOS_POR_PODIO[r.posicion]
+    """Puntos canjeables del jugador: ganados - gastados.
+    Los puntos ganados salen de las mismas inscripciones validas que usa el Ranking."""
+    validas = inscripciones_validas().filter(usuario=usuario)
+    ganados = validas.count() * PUNTOS_POR_INSCRIPCION
+    ganados += Resultado.objects.filter(inscripcion__in=validas).aggregate(total=Sum('puntos'))['total'] or 0
     gastados = usuario.canjes.aggregate(total=Sum('puntos_gastados'))['total'] or 0
     return {'ganados': ganados, 'gastados': gastados, 'disponibles': ganados - gastados}
