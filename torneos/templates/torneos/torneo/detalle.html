@@ -25,6 +25,13 @@
     <p class="text-muted fs-5 mb-0">
       <strong class="text-dark">Fecha:</strong> {{ torneo.fecha|date:"d/m/Y" }} a las {{ torneo.hora|time:"H:i" }}
     </p>
+    {% if torneo.iniciado_el or torneo.finalizado_el or torneo.cancelado_el %}
+    <ul class="list-unstyled text-muted small mt-2 mb-0">
+      {% if torneo.iniciado_el %}<li><strong>Iniciado el:</strong> {{ torneo.iniciado_el|date:"d/m/Y H:i" }}</li>{% endif %}
+      {% if torneo.finalizado_el %}<li><strong>Finalizado el:</strong> {{ torneo.finalizado_el|date:"d/m/Y H:i" }}</li>{% endif %}
+      {% if torneo.cancelado_el %}<li><strong>Cancelado el:</strong> {{ torneo.cancelado_el|date:"d/m/Y H:i" }}</li>{% endif %}
+    </ul>
+    {% endif %}
 
     <p class="precio-torneo my-3">{% if torneo.costo %}${{ torneo.costo }}{% else %}Gratis{% endif %}</p>
 
