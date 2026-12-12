@@ -14,6 +14,10 @@ class Inscripcion(models.Model):
     fecha_inscripcion = models.DateTimeField(auto_now_add=True)
     estado = models.CharField(max_length=20, choices=ESTADOS, default='activa')
 
+    unido_en_progreso = models.BooleanField(default=False)
+    cancelada_en_progreso = models.BooleanField(default=False)
+    fecha_cancelacion = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         unique_together = ['usuario', 'torneo']
 
@@ -46,6 +50,7 @@ class Pago(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
         null=True, blank=True, related_name='pagos_revertidos')
     fecha_reversion = models.DateTimeField(null=True, blank=True)
+    nota = models.CharField(max_length=200, blank=True)
 
     def __str__(self):
         return f'Pago de {self.inscripcion} ({self.estado})'

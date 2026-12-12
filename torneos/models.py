@@ -11,8 +11,9 @@ class Juego(models.Model):
 class Torneo(models.Model):
     ESTADOS = [
         ('programado', 'Programado'),
-        ('cancelado', 'Cancelado'),
+        ('en_progreso', 'En progreso'),
         ('finalizado', 'Finalizado'),
+        ('cancelado', 'Cancelado'),
     ]
 
     nombre = models.CharField(max_length=150)
@@ -23,6 +24,10 @@ class Torneo(models.Model):
     costo = models.PositiveIntegerField(default=0)
     reglas = models.TextField(blank=True)
     estado = models.CharField(max_length=20, choices=ESTADOS, default='programado')
+
+    iniciado_el = models.DateTimeField(null=True, blank=True)
+    finalizado_el = models.DateTimeField(null=True, blank=True)
+    cancelado_el = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ['fecha', 'hora']
