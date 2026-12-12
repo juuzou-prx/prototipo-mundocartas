@@ -18,6 +18,7 @@
       <span class="badge bg-dark">{{ torneo.juego.nombre }}</span>
       {% if torneo.estado == 'cancelado' %}<span class="badge bg-danger">Cancelado</span>
       {% elif torneo.estado == 'finalizado' %}<span class="badge bg-secondary">Finalizado</span>
+      {% elif torneo.estado == 'en_progreso' %}<span class="badge bg-primary">En progreso</span>
       {% else %}<span class="badge bg-success">Programado</span>{% endif %}
     </p>
     <h1 class="titulo-torneo">{{ torneo.nombre }}</h1>

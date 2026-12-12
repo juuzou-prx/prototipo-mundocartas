@@ -1,4 +1,8 @@
 from django.db import models
+from datetime import datetime, timedelta
+from django.utils import timezone
+
+MINUTOS_ANTES_PARA_INICIAR = 30
 
 class Juego(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
@@ -34,3 +38,10 @@ class Torneo(models.Model):
 
     def __str__(self):
         return self.nombre
+    
+    def puede_iniciar(self):
+        if self.estado != 'programado':
+            return False
+        hora_programada = datetime.combine(self.fecha, self.hora)
+        desde = hora_programada - timedelta(minutes=MINUTOS_ANTES_PARA_INICIAR)
+        return timezone.localtime().replace(tzinfo=None) >= desde
