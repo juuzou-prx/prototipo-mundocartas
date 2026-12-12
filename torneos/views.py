@@ -71,6 +71,9 @@ def torneo_crear(request):
 @staff_requerido
 def torneo_editar(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes editar torneos programados.')
+        return redirect('torneo_detalle', pk=torneo.pk)
     form = TorneoForm(request.POST or None, instance=torneo)
     if form.is_valid():
         form.save()
@@ -81,8 +84,12 @@ def torneo_editar(request, pk):
 @staff_requerido
 def torneo_cancelar(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes cancelar torneos programados.')
+        return redirect('torneo_detalle', pk=torneo.pk)
     if request.method == 'POST':
         torneo.estado = 'cancelado'
+        torneo.cancelado_el = timezone.now()
         torneo.save()
         messages.success(request, 'Torneo cancelado correctamente.')
         return redirect('torneo_lista')
