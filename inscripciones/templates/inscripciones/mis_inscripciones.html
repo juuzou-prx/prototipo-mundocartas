@@ -29,6 +29,14 @@
       {% if i.pago.estado == 'pagado' %}<span class="badge bg-success">Pagado</span>
       {% elif i.torneo.costo > 0 %}<span class="badge bg-warning text-dark">Pago pendiente</span>
       {% else %}<span class="badge bg-secondary">Sin costo</span>{% endif %}
+
+      {% if i.unido_en_progreso %}<span class="badge bg-info text-dark">Unido tarde</span>{% endif %}
+      {% if i.pago.estado == 'pagado' %}
+      <p class="small text-muted mb-0 mt-2">Pagado el {{ i.pago.fecha_pago|date:"d/m/Y H:i" }} · {% if i.pago.metodo == 'webpay' %}Webpay{% else %}Registrado por el staff{% endif %}{% if i.pago.nota %} · {{ i.pago.nota }}{% endif %}</p>
+      {% endif %}
+      {% if i.torneo.estado == 'cancelado' and i.pago.estado == 'pagado' %}
+      <div class="alert alert-warning py-1 px-2 small mt-2 mb-0">Pagaste este torneo. Habla con un administrador para el reembolso.</div>
+      {% endif %}
     </div>
 
     <div class="col-md-4 p-3">
