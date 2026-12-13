@@ -1,5 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Torneos{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/torneo.css' %}">
+{% endblock %}
 
 {% block banner %}
 <div class="banner-pagina">
@@ -57,39 +62,51 @@
 <div class="row g-4">
   {% for t in torneos %}
   <div class="col-12 col-sm-6 col-lg-4">
-    <div class="card tarjeta-torneo h-100">
-      <div class="tarjeta-img">
-        {% if t.juego.imagen %}
-        <img src="{{ t.juego.imagen.url }}" alt="{{ t.juego.nombre }}">
-        {% else %}
-        <span>{{ t.juego.nombre }}</span>
-        {% endif %}
-        {% if t.estado == 'cancelado' %}<span class="badge bg-danger etiqueta-estado">Cancelado</span>
-        {% elif t.estado == 'finalizado' %}<span class="badge bg-secondary etiqueta-estado">Finalizado</span>
-        {% elif t.estado == 'en_progreso' %}<span class="badge bg-primary etiqueta-estado">En progreso</span>
-        {% else %}<span class="badge bg-success etiqueta-estado">Programado</span>{% endif %}
-      </div>
-      <div class="card-body">
-        <p class="text-muted small mb-1">{{ t.juego.nombre }}</p>
-        <h2 class="h5">{{ t.nombre }}</h2>
-        <p class="mb-1"><strong>Fecha:</strong> {{ t.fecha|date:"d/m/Y" }} a las {{ t.hora|time:"H:i" }}</p>
-        <p class="mb-1"><strong>Cupo:</strong> {{ t.cupo_maximo }}</p>
-        <p class="mb-0"><strong>Inscripción:</strong> {% if t.costo %}${{ t.costo }}{% else %}Gratis{% endif %}</p>
-      </div>
-      <div class="card-footer bg-white border-0 pb-3">
-        <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-primary">Ver detalles</a>
-        {% if user.is_staff %}
-        <a href="{% url 'lista_inscritos' t.pk %}" class="btn btn-sm btn-outline-dark">Inscritos</a>
-        {% if t.estado == 'programado' %}
-          {% if t.puede_iniciar %}
-          <a href="{% url 'torneo_iniciar' t.pk %}" class="btn btn-sm btn-success">Iniciar</a>
+    <div class="carta-tcg h-100">
+      <div class="carta-tcg-interior">
+
+        <div class="carta-tcg-header">
+          <span class="carta-tcg-juego">{{ t.juego.nombre }}</span>
+          <div class="d-flex align-items-center gap-2">
+            <span class="carta-tcg-precio">{% if t.costo %}${{ t.costo }}{% else %}Gratis{% endif %}</span>
+            {% if t.estado == 'cancelado' %}<span class="badge bg-danger">Cancelado</span>
+            {% elif t.estado == 'finalizado' %}<span class="badge bg-secondary">Finalizado</span>
+            {% elif t.estado == 'en_progreso' %}<span class="badge bg-primary">En progreso</span>
+            {% else %}<span class="badge bg-success">Programado</span>{% endif %}
+          </div>
+        </div>
+
+        <div class="carta-tcg-arte">
+          {% if t.juego.imagen %}
+          <img src="{{ t.juego.imagen.url }}" alt="{{ t.juego.nombre }}">
           {% else %}
-          <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Se puede iniciar desde 30 minutos antes de la hora">Iniciar</button>
+          <span class="fw-bold text-muted">{{ t.juego.nombre }}</span>
           {% endif %}
-        {% elif t.estado == 'en_progreso' %}
-        <a href="{% url 'torneo_finalizar' t.pk %}" class="btn btn-sm btn-success">Finalizar</a>
-        {% endif %}
-        {% endif %}
+        </div>
+
+        <div class="carta-tcg-cinta">
+          {{ t.fecha|date:"d/m/Y" }} · {{ t.hora|time:"H:i" }} hrs · Cupo: {{ t.cupo_maximo }}
+        </div>
+
+        <div class="carta-tcg-caja-inferior">
+          <h2 class="h5 mb-1 text-center fw-bold">{{ t.nombre }}</h2>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-primary">Ver detalles</a>
+            {% if user.is_staff %}
+            <a href="{% url 'lista_inscritos' t.pk %}" class="btn btn-sm btn-outline-dark">Inscritos</a>
+            {% if t.estado == 'programado' %}
+              {% if t.puede_iniciar %}
+              <a href="{% url 'torneo_iniciar' t.pk %}" class="btn btn-sm btn-success">Iniciar</a>
+              {% else %}
+              <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Se puede iniciar desde 30 minutos antes de la hora">Iniciar</button>
+              {% endif %}
+            {% elif t.estado == 'en_progreso' %}
+            <a href="{% url 'torneo_finalizar' t.pk %}" class="btn btn-sm btn-success">Finalizar</a>
+            {% endif %}
+            {% endif %}
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
