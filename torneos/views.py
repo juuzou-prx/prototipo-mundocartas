@@ -1,9 +1,10 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from mundocartas.decoradores import staff_requerido
-from .models import Juego, Torneo
 from .forms import JuegoForm, TorneoForm
 from django.db.models import ProtectedError
+from django.utils import timezone
+from .models import Juego, Torneo, MINUTOS_ANTES_PARA_INICIAR
 
 @staff_requerido
 def juego_lista(request):
@@ -70,6 +71,9 @@ def torneo_crear(request):
 @staff_requerido
 def torneo_editar(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes editar torneos programados.')
+        return redirect('torneo_detalle', pk=torneo.pk)
     form = TorneoForm(request.POST or None, instance=torneo)
     if form.is_valid():
         form.save()
@@ -80,8 +84,12 @@ def torneo_editar(request, pk):
 @staff_requerido
 def torneo_cancelar(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes cancelar torneos programados.')
+        return redirect('torneo_detalle', pk=torneo.pk)
     if request.method == 'POST':
         torneo.estado = 'cancelado'
+        torneo.cancelado_el = timezone.now()
         torneo.save()
         messages.success(request, 'Torneo cancelado correctamente.')
         return redirect('torneo_lista')
@@ -102,3 +110,34 @@ def torneo_eliminar(request, pk):
             return redirect('torneo_detalle', pk=torneo.pk)
         return redirect('torneo_lista')
     return render(request, 'torneos/torneo/eliminar.html', {'torneo': torneo})
+
+@staff_requerido
+def torneo_iniciar(request, pk):
+    torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'programado':
+        messages.error(request, 'Solo puedes iniciar torneos programados.')
+        return redirect('torneo_detalle', pk=torneo.pk)
+    if not torneo.puede_iniciar():
+        messages.error(request, f'Todavía no puedes iniciar este torneo. Podrás hacerlo {MINUTOS_ANTES_PARA_INICIAR} minutos antes de la hora programada.')
+        return redirect('torneo_detalle', pk=torneo.pk)
+    if request.method == 'POST':
+        torneo.estado = 'en_progreso'
+        torneo.iniciado_el = timezone.now()
+        torneo.save()
+        messages.success(request, 'Torneo iniciado correctamente.')
+        return redirect('torneo_lista')
+    return render(request, 'torneos/torneo/iniciar.html', {'torneo': torneo})
+
+@staff_requerido
+def torneo_finalizar(request, pk):
+    torneo = get_object_or_404(Torneo, pk=pk)
+    if torneo.estado != 'en_progreso':
+        messages.error(request, 'Solo puedes finalizar torneos que están en progreso.')
+        return redirect('torneo_detalle', pk=torneo.pk)
+    if request.method == 'POST':
+        torneo.estado = 'finalizado'
+        torneo.finalizado_el = timezone.now()
+        torneo.save()
+        messages.success(request, 'Torneo finalizado correctamente.')
+        return redirect('torneo_lista')
+    return render(request, 'torneos/torneo/finalizar.html', {'torneo': torneo})

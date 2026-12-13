@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Finalizar torneo{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Finalizar torneo</h1>
+<p>¿Seguro que quieres finalizar <strong>{{ torneo.nombre }}</strong>? Quedará con estado Finalizado y ya no se podrá volver a cambiar.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-success">Sí, finalizar torneo</button>
+  <a href="{% url 'torneo_lista' %}" class="btn btn-outline-secondary">Volver</a>
+</form>
+{% endblock %}

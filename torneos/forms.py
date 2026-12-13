@@ -16,6 +16,7 @@ class TorneoForm(forms.ModelForm):
         widgets = {
             'fecha': forms.DateInput(format='%Y-%m-%d', attrs={'type': 'date'}),
             'hora': forms.TimeInput(format='%H:%M', attrs={'type': 'time'}),
+            'cupo_maximo': forms.NumberInput(),
         }
 
     def fecha_es_pasada(self, fecha, hora):
@@ -41,3 +42,15 @@ class TorneoForm(forms.ModelForm):
         if cupo is not None and cupo < inscritos:
             self.add_error('cupo_maximo', f'No puedes dejar el cupo en {cupo}: ya hay {inscritos} inscritos.')
         return datos
+    
+    def clean_cupo_maximo(self):
+        cupo = self.cleaned_data['cupo_maximo']
+        if cupo is not None and (cupo < 4 or cupo > 40):
+            raise forms.ValidationError('El cupo debe estar entre 4 y 40 jugadores.')
+        return cupo
+    
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk and self.instance.tiene_pagos():
+            self.fields['costo'].disabled = True
+            self.fields['costo'].help_text = 'No se puede cambiar el costo porque ya hay pagos registrados en este torneo.'

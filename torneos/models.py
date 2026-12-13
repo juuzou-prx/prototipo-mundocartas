@@ -1,4 +1,8 @@
 from django.db import models
+from datetime import datetime, timedelta
+from django.utils import timezone
+
+MINUTOS_ANTES_PARA_INICIAR = 30
 
 class Juego(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
@@ -11,8 +15,9 @@ class Juego(models.Model):
 class Torneo(models.Model):
     ESTADOS = [
         ('programado', 'Programado'),
-        ('cancelado', 'Cancelado'),
+        ('en_progreso', 'En progreso'),
         ('finalizado', 'Finalizado'),
+        ('cancelado', 'Cancelado'),
     ]
 
     nombre = models.CharField(max_length=150)
@@ -24,8 +29,25 @@ class Torneo(models.Model):
     reglas = models.TextField(blank=True)
     estado = models.CharField(max_length=20, choices=ESTADOS, default='programado')
 
+    iniciado_el = models.DateTimeField(null=True, blank=True)
+    finalizado_el = models.DateTimeField(null=True, blank=True)
+    cancelado_el = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ['fecha', 'hora']
 
     def __str__(self):
         return self.nombre
+    
+    def puede_iniciar(self):
+        if self.estado != 'programado':
+            return False
+        hora_programada = datetime.combine(self.fecha, self.hora)
+        desde = hora_programada - timedelta(minutes=MINUTOS_ANTES_PARA_INICIAR)
+        return timezone.localtime().replace(tzinfo=None) >= desde
+    
+    def esta_abierto(self):
+        return self.estado in ('programado', 'en_progreso')
+    
+    def tiene_pagos(self):
+        return self.inscripciones.filter(pago__estado='pagado').exists()

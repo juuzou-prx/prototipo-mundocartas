@@ -23,21 +23,32 @@
         {% for i in inscripciones %}
         <tr>
           <td>{{ forloop.counter }}</td>
-          <td>{{ i.usuario.get_full_name|default:i.usuario.username }}</td>
+          <td>
+          {{ i.usuario.get_full_name|default:i.usuario.username }}
+          {% if i.unido_en_progreso %}<span class="badge bg-info text-dark ms-1">Unido tarde</span>{% endif %}
+          {% if i.fecha_cancelacion %}<span class="badge bg-warning text-dark ms-1" title="Canceló el {{ i.fecha_cancelacion|date:'d/m/Y H:i' }}">Se volvió a unir</span>{% endif %}
+          </td>
           <td>{{ i.usuario.email|default:"-" }}</td>
           <td>{{ i.fecha_inscripcion|date:"d/m/Y H:i" }}</td>
           <td>
-            {% if i.pago.estado == 'pagado' %}<span class="badge bg-success">Pagado</span>
-            {% else %}<span class="badge bg-warning text-dark">Pendiente</span>{% endif %}
-            {% if i.pago.estado == 'pagado' and i.pago.metodo == 'webpay' %}
-            <span class="text-muted small ms-2">Webpay</span>
+            {% if i.pago.estado == 'pagado' %}
+              <span class="badge bg-success">Pagado</span>
+              {% if i.pago.metodo == 'webpay' %}
+              <span class="text-muted small ms-2">Webpay</span>
+              {% else %}
+              <span class="text-muted small ms-2">{{ i.pago.nota }}</span>
+              <form method="post" action="{% url 'cambiar_pago' i.pago.pk %}" class="d-inline ms-2">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Marcar pendiente</button>
+              </form>
+              {% endif %}
             {% else %}
-            <form method="post" action="{% url 'cambiar_pago' i.pago.pk %}" class="d-inline ms-2">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-outline-secondary">
-                {% if i.pago.estado == 'pagado' %}Marcar pendiente{% else %}Marcar pagado{% endif %}
-              </button>
-            </form>
+              <span class="badge bg-warning text-dark">Pendiente</span>
+              <form method="post" action="{% url 'cambiar_pago' i.pago.pk %}" class="d-inline-flex gap-1 ms-2">
+                {% csrf_token %}
+                <input type="text" name="nota" class="form-control form-control-sm" style="width: 170px" placeholder="Ej: efectivo" maxlength="200" required>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Marcar pagado</button>
+              </form>
             {% endif %}
           </td>
           <td>
@@ -53,6 +64,46 @@
         </tr>
         {% empty %}
         <tr><td colspan="6" class="text-center text-muted py-4">Aún no hay jugadores inscritos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2 class="h5 mb-3">Cancelados</h2>
+<div class="card tarjeta-tabla mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>Jugador</th>
+          <th>Correo</th>
+          <th>Canceló el</th>
+          <th>Pago</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in cancelados %}
+        <tr>
+          <td>{{ c.usuario.get_full_name|default:c.usuario.username }}</td>
+          <td>{{ c.usuario.email|default:"-" }}</td>
+          <td>
+            {% if c.fecha_cancelacion %}{{ c.fecha_cancelacion|date:"d/m/Y H:i" }}{% else %}-{% endif %}
+            {% if c.cancelada_en_progreso %}<span class="badge bg-danger ms-1">Canceló con el torneo en progreso</span>{% endif %}
+          </td>
+          <td>
+            {% if c.pago.estado == 'pagado' %}
+              {% if c.pago.metodo == 'webpay' %}<span class="badge bg-success">Pagó con Webpay</span>
+              {% else %}<span class="badge bg-success">Pago marcado por el staff</span>{% endif %}
+              <span class="text-muted small ms-1">${{ c.pago.monto }}</span>
+              {% if c.pago.nota %}<span class="text-muted small ms-1">· {{ c.pago.nota }}</span>{% endif %}
+            {% else %}
+              <span class="badge bg-secondary">No había pagado</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">Nadie ha cancelado.</td></tr>
         {% endfor %}
       </tbody>
     </table>

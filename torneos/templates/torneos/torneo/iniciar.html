@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Iniciar torneo{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Iniciar torneo</h1>
+<p>¿Seguro que quieres iniciar <strong>{{ torneo.nombre }}</strong>? Quedará con estado En progreso.</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-success">Sí, iniciar torneo</button>
+  <a href="{% url 'torneo_lista' %}" class="btn btn-outline-secondary">Volver</a>
+</form>
+{% endblock %}

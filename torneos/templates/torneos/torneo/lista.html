@@ -27,6 +27,7 @@
         {% endif %}
         {% if t.estado == 'cancelado' %}<span class="badge bg-danger etiqueta-estado">Cancelado</span>
         {% elif t.estado == 'finalizado' %}<span class="badge bg-secondary etiqueta-estado">Finalizado</span>
+        {% elif t.estado == 'en_progreso' %}<span class="badge bg-primary etiqueta-estado">En progreso</span>
         {% else %}<span class="badge bg-success etiqueta-estado">Programado</span>{% endif %}
       </div>
       <div class="card-body">
@@ -39,10 +40,19 @@
       <div class="card-footer bg-white border-0 pb-3">
         <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-primary">Ver detalles</a>
         {% if user.is_staff %}
+        {% if t.estado == 'programado' %}
         <a href="{% url 'torneo_editar' t.pk %}" class="btn btn-sm btn-outline-secondary">Editar</a>
+        {% endif %}
         <a href="{% url 'lista_inscritos' t.pk %}" class="btn btn-sm btn-outline-dark">Inscritos</a>
         {% if t.estado == 'programado' %}
-        <a href="{% url 'torneo_cancelar' t.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+          {% if t.puede_iniciar %}
+          <a href="{% url 'torneo_iniciar' t.pk %}" class="btn btn-sm btn-success">Iniciar</a>
+          {% else %}
+          <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Se puede iniciar desde 30 minutos antes de la hora">Iniciar</button>
+          {% endif %}
+          <a href="{% url 'torneo_cancelar' t.pk %}" class="btn btn-sm btn-outline-danger">Cancelar</a>
+        {% elif t.estado == 'en_progreso' %}
+        <a href="{% url 'torneo_finalizar' t.pk %}" class="btn btn-sm btn-success">Finalizar</a>
         {% endif %}
         {% endif %}
       </div>
