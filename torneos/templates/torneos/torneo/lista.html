@@ -15,6 +15,45 @@
 </div>
 {% endif %}
 
+<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      Estado:{% for f in filtros_estado %}{% if f.activo %} <strong>{{ f.texto }}</strong>{% endif %}{% endfor %}
+    </button>
+    <ul class="dropdown-menu">
+      {% for f in filtros_estado %}
+      <li><a class="dropdown-item {% if f.activo %}active{% endif %}" href="{{ f.url }}">{{ f.texto }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      Juego:{% for f in filtros_juego %}{% if f.activo %} <strong>{{ f.texto }}</strong>{% endif %}{% endfor %}
+    </button>
+    <ul class="dropdown-menu">
+      {% for f in filtros_juego %}
+      <li><a class="dropdown-item {% if f.activo %}active{% endif %}" href="{{ f.url }}">{{ f.texto }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="dropdown">
+    <button class="btn btn-sm btn-outline-dark dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      Orden:{% for f in filtros_orden %}{% if f.activo %} <strong>{{ f.texto }}</strong>{% endif %}{% endfor %}
+    </button>
+    <ul class="dropdown-menu">
+      {% for f in filtros_orden %}
+      <li><a class="dropdown-item {% if f.activo %}active{% endif %}" href="{{ f.url }}">{{ f.texto }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if request.GET %}
+  <a href="{% url 'torneo_lista' %}" class="btn btn-sm btn-link text-muted text-decoration-none">Quitar filtros</a>
+  {% endif %}
+</div>
+
 <div class="row g-4">
   {% for t in torneos %}
   <div class="col-12 col-sm-6 col-lg-4">
@@ -60,7 +99,7 @@
   </div>
   {% empty %}
   <div class="col-12">
-    <p class="text-center text-muted">No hay torneos programados.</p>
+    <p class="text-center text-muted">No hay torneos que coincidan con los filtros.</p>
   </div>
   {% endfor %}
 </div>
