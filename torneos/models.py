@@ -48,3 +48,6 @@ class Torneo(models.Model):
     
     def esta_abierto(self):
         return self.estado in ('programado', 'en_progreso')
+    
+    def tiene_pagos(self):
+        return self.inscripciones.filter(pago__estado='pagado').exists()

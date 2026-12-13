@@ -181,16 +181,22 @@ def pago_exitoso(request):
 @staff_requerido
 def cambiar_pago(request, pago_id):
     pago = get_object_or_404(Pago, pk=pago_id)
+    torneo_id = pago.inscripcion.torneo_id
     if request.method == 'POST':
         if pago.estado == 'pendiente':
+            nota = request.POST.get('nota', '').strip()
+            if not nota:
+                messages.error(request, 'Escribe cómo se pagó (por ejemplo: efectivo) para registrar el pago.')
+                return redirect('lista_inscritos', torneo_id=torneo_id)
             pago.estado = 'pagado'
             pago.fecha_pago = timezone.now()
             pago.registrado_por = request.user
             pago.metodo = 'manual'
+            pago.nota = nota[:200]
             messages.success(request, 'Pago registrado como pagado.')
         elif pago.metodo == 'webpay':
             messages.error(request, 'No puedes revertir un pago hecho con Webpay.')
-            return redirect('lista_inscritos', torneo_id=pago.inscripcion.torneo_id)
+            return redirect('lista_inscritos', torneo_id=torneo_id)
         else:
             pago.estado = 'pendiente'
             pago.fecha_pago = None
@@ -199,7 +205,7 @@ def cambiar_pago(request, pago_id):
             pago.fecha_reversion = timezone.now()
             messages.info(request, 'Pago marcado como pendiente.')
         pago.save()
-    return redirect('lista_inscritos', torneo_id=pago.inscripcion.torneo_id)
+    return redirect('lista_inscritos', torneo_id=torneo_id)
 
 @staff_requerido
 def cambiar_participacion(request, asistencia_id):
