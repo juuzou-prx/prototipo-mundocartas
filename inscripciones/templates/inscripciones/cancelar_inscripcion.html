@@ -3,6 +3,12 @@
 {% block content %}
 <h1 class="h3 mb-3">Cancelar inscripción</h1>
 <p>¿Seguro que quieres cancelar tu inscripción en <strong>{{ inscripcion.torneo.nombre }}</strong>? Tu cupo quedará libre para otro jugador.</p>
+{% if inscripcion.pago.estado == 'pagado' %}
+<div class="alert alert-warning">Ya pagaste este torneo. Al cancelar, el pago no se devuelve automáticamente: habla con un administrador para el reembolso.</div>
+{% endif %}
+{% if inscripcion.torneo.estado == 'en_progreso' %}
+<div class="alert alert-warning">Este torneo ya está en progreso. Tu cancelación quedará registrada.</div>
+{% endif %}
 <form method="post">
   {% csrf_token %}
   <button type="submit" class="btn btn-danger">Sí, cancelar inscripción</button>

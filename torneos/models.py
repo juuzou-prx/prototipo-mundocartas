@@ -45,3 +45,6 @@ class Torneo(models.Model):
         hora_programada = datetime.combine(self.fecha, self.hora)
         desde = hora_programada - timedelta(minutes=MINUTOS_ANTES_PARA_INICIAR)
         return timezone.localtime().replace(tzinfo=None) >= desde
+    
+    def esta_abierto(self):
+        return self.estado in ('programado', 'en_progreso')

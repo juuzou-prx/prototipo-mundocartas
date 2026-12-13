@@ -23,16 +23,20 @@ def inscribirse(request, torneo_id):
     if request.method == 'POST':
         with transaction.atomic():
             torneo = get_object_or_404(Torneo.objects.select_for_update(), pk=torneo_id)
-            if torneo.estado != 'programado':
+            en_progreso = torneo.estado == 'en_progreso'
+            if not torneo.esta_abierto():
                 messages.error(request, 'Este torneo no admite inscripciones.')
             elif torneo.inscripciones.filter(estado='activa').count() >= torneo.cupo_maximo:
                 messages.error(request, 'El cupo de este torneo está lleno.')
             else:
-                insc, creada = Inscripcion.objects.get_or_create(usuario=request.user, torneo=torneo)
+                insc, creada = Inscripcion.objects.get_or_create(
+                    usuario=request.user, torneo=torneo,
+                    defaults={'unido_en_progreso': en_progreso})
                 if creada:
                     messages.success(request, 'Te inscribiste correctamente.')
                 elif insc.estado == 'cancelada':
                     insc.estado = 'activa'
+                    insc.unido_en_progreso = en_progreso
                     insc.save()
                     messages.success(request, 'Te inscribiste correctamente.')
                 else:
@@ -47,12 +51,10 @@ def mis_inscripciones(request):
     return render(request, 'inscripciones/mis_inscripciones.html', {'inscripciones': inscripciones})
 
 def motivo_no_cancelable(inscripcion):
-    if inscripcion.torneo.estado != 'programado':
-        return 'Solo puedes cancelar inscripciones de torneos programados.'
+    if not inscripcion.torneo.esta_abierto():
+        return 'Solo puedes cancelar inscripciones de torneos programados o en progreso.'
     if Asistencia.objects.filter(inscripcion=inscripcion, participo=True).exists():
         return 'No puedes cancelar: tu asistencia ya fue registrada.'
-    if Pago.objects.filter(inscripcion=inscripcion, estado='pagado').exists():
-        return 'No puedes cancelar una inscripción pagada. Habla con un administrador.'
     return None
 
 @login_required
@@ -64,6 +66,8 @@ def cancelar_inscripcion(request, pk):
         return redirect('mis_inscripciones')
     if request.method == 'POST':
         inscripcion.estado = 'cancelada'
+        inscripcion.fecha_cancelacion = timezone.now()
+        inscripcion.cancelada_en_progreso = inscripcion.torneo.estado == 'en_progreso'
         inscripcion.save()
         messages.success(request, 'Tu inscripción fue cancelada.')
         return redirect('mis_inscripciones')
@@ -106,8 +110,8 @@ def _webpay_transaction():
 @require_POST
 def iniciar_pago(request, inscripcion_id):
     inscripcion = get_object_or_404(Inscripcion, pk=inscripcion_id, usuario=request.user, estado='activa')
-    if inscripcion.torneo.estado != 'programado':
-        messages.error(request, 'Solo puedes pagar inscripciones de torneos programados.')
+    if not inscripcion.torneo.esta_abierto():
+        messages.error(request, 'Solo puedes pagar inscripciones de torneos programados o en progreso.')
         return redirect('mis_inscripciones')
     pago = obtener_pago(inscripcion)
     if pago.estado == 'pagado':
@@ -196,9 +200,13 @@ def cambiar_pago(request, pago_id):
 @staff_requerido
 def cambiar_participacion(request, asistencia_id):
     asistencia = get_object_or_404(Asistencia, pk=asistencia_id)
+    torneo = asistencia.inscripcion.torneo
+    if torneo.estado not in ('en_progreso', 'finalizado'):
+        messages.error(request, 'Solo puedes marcar la asistencia en torneos en progreso o finalizados.')
+        return redirect('lista_inscritos', torneo_id=torneo.pk)
     if request.method == 'POST':
         asistencia.participo = not asistencia.participo
         asistencia.fecha_registro = timezone.now() if asistencia.participo else None
         asistencia.save()
         messages.success(request, 'Participación actualizada.')
-    return redirect('lista_inscritos', torneo_id=asistencia.inscripcion.torneo_id)    
+    return redirect('lista_inscritos', torneo_id=torneo.pk)    
