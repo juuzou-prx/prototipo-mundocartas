@@ -42,10 +42,73 @@ def juego_eliminar(request, pk):
         return redirect('juego_lista')
     return render(request, 'torneos/juego/eliminar.html', {'juego': juego})
 
+#FILTRO
+ESTADOS_FILTRO = [
+    ('', 'Activos'),
+    ('programado', 'Programados'),
+    ('en_progreso', 'En progreso'),
+    ('finalizado', 'Finalizados'),
+    ('todos', 'Todos'),
+]
+
+def enlace_filtro(request, **cambios):
+    parametros = request.GET.copy()
+    for clave, valor in cambios.items():
+        if valor:
+            parametros[clave] = valor
+        else:
+            parametros.pop(clave, None)
+    texto = parametros.urlencode()
+    return '?' + texto if texto else '?'
+
 #torneo
 def torneo_lista(request):
+    estados = list(ESTADOS_FILTRO)
+    if request.user.is_staff:
+        estados.append(('cancelado', 'Cancelados'))
+
+    estado = request.GET.get('estado', '')
+    if estado not in [valor for valor, _ in estados]:
+        estado = ''
+    juego = request.GET.get('juego', '')
+    if not juego.isdigit():
+        juego = ''
+    orden = 'antiguo' if request.GET.get('orden') == 'antiguo' else 'reciente'
+
     torneos = Torneo.objects.select_related('juego')
-    return render(request, 'torneos/torneo/lista.html', {'torneos': torneos})
+    if estado == 'todos':
+        torneos = torneos.exclude(estado='cancelado')
+    elif estado:
+        torneos = torneos.filter(estado=estado)
+    else:
+        torneos = torneos.filter(estado__in=['programado', 'en_progreso'])
+    if juego:
+        torneos = torneos.filter(juego_id=juego)
+    if orden == 'antiguo':
+        torneos = torneos.order_by('fecha', 'hora')
+    else:
+        torneos = torneos.order_by('-fecha', '-hora')
+
+    filtros_estado = [
+        {'texto': texto, 'activo': valor == estado, 'url': enlace_filtro(request, estado=valor)}
+        for valor, texto in estados
+    ]
+    filtros_juego = [
+        {'texto': 'Todos', 'activo': juego == '', 'url': enlace_filtro(request, juego='')}
+    ] + [
+        {'texto': j.nombre, 'activo': str(j.pk) == juego, 'url': enlace_filtro(request, juego=str(j.pk))}
+        for j in Juego.objects.all()
+    ]
+    filtros_orden = [
+        {'texto': 'Más recientes primero', 'activo': orden == 'reciente', 'url': enlace_filtro(request, orden='')},
+        {'texto': 'Más antiguos primero', 'activo': orden == 'antiguo', 'url': enlace_filtro(request, orden='antiguo')},
+    ]
+    return render(request, 'torneos/torneo/lista.html', {
+        'torneos': torneos,
+        'filtros_estado': filtros_estado,
+        'filtros_juego': filtros_juego,
+        'filtros_orden': filtros_orden,
+    })
 
 def torneo_detalle(request, pk):
     torneo = get_object_or_404(Torneo, pk=pk)
