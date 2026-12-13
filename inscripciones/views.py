@@ -89,9 +89,13 @@ def lista_inscritos(request, torneo_id):
         obtener_pago(i)
         Asistencia.objects.get_or_create(inscripcion=i)
     inscripciones = activas.select_related('usuario', 'pago', 'asistencia')
+    cancelados = torneo.inscripciones.filter(estado='cancelada').select_related(
+        'usuario', 'pago').order_by('-fecha_cancelacion')
     return render(request, 'inscripciones/lista_inscritos.html', {
+        'titulo': 'Jugadores inscritos',
         'torneo': torneo,
         'inscripciones': inscripciones,
+        'cancelados': cancelados,
     })
 
 def _webpay_transaction():
