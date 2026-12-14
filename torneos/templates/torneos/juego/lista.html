@@ -46,7 +46,12 @@
           </p>
           <div class="d-flex justify-content-center gap-2 pt-1">
             <a href="{% url 'juego_editar' j.pk %}" class="btn btn-sm btn-outline-dark flex-fill">Editar</a>
-            <a href="{% url 'juego_eliminar' j.pk %}" class="btn btn-sm btn-outline-danger flex-fill">Eliminar</a>
+            <a href="{% url 'juego_eliminar' j.pk %}" class="btn btn-sm btn-outline-danger flex-fill"
+                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                data-accion="{% url 'juego_eliminar' j.pk %}"
+                data-titulo="Eliminar juego"
+                data-mensaje="¿Seguro que quieres eliminar el juego «{{ j.nombre }}»? Si tiene torneos asociados, no se podrá eliminar."
+                data-boton="Sí, eliminar juego" data-estilo="btn-danger">Eliminar</a>
           </div>
         </div>
 
