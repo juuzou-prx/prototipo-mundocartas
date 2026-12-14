@@ -5,44 +5,78 @@
 <h1 class="titulo-seccion mb-3">
   {% if es_propio %}Mi historial{% else %}Historial de {{ jugador.get_full_name|default:jugador.username }}{% endif %}
 </h1>
+<p class="text-muted mb-3">Registro de todos tus torneos: inscripciones, pagos, asistencia y resultados.</p>
 
 <div class="alert alert-secondary d-flex flex-wrap gap-4 mb-4">
-  <span><strong>Torneos jugados:</strong> {{ participaciones|length }}</span>
+  <span><strong>Torneos jugados:</strong> {{ torneos_jugados }}</span>
   <span><strong>Puntos obtenidos:</strong> {{ total_puntos }}</span>
 </div>
 
-<div class="card tarjeta-tabla mb-4">
-  <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
-      <thead class="table-dark">
-        <tr>
-          <th>Fecha</th>
-          <th>Torneo</th>
-          <th>Juego</th>
-          <th>Posición</th>
-          <th>Puntos</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for p in participaciones %}
-        <tr>
-          <td>{{ p.torneo.fecha|date:"d/m/Y" }}</td>
-          <td>{{ p.torneo.nombre }}</td>
-          <td>{{ p.torneo.juego.nombre }}</td>
-          {% if p.resultado %}
-          <td>{{ p.resultado.posicion }}</td>
-          <td>{{ p.resultado.puntos }}</td>
-          {% else %}
-          <td colspan="2" class="text-muted">Sin resultado registrado</td>
-          {% endif %}
-        </tr>
-        {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">Aún no hay torneos jugados.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+{% for i in inscripciones %}
+<div class="card tarjeta-torneo mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <div>
+        <p class="text-muted small mb-1">{{ i.torneo.juego.nombre }}</p>
+        <h2 class="h5 mb-1">{{ i.torneo.nombre }}</h2>
+        <p class="mb-2">{{ i.torneo.fecha|date:"d/m/Y" }} a las {{ i.torneo.hora|time:"H:i" }}</p>
+      </div>
+      {% if i.cuenta and i.resultado %}
+      <div class="text-end">
+        <div class="h5 mb-0">{{ i.resultado.posicion }}° lugar</div>
+        <div class="text-muted small">{{ i.resultado.puntos }} pts de ranking</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="mb-2">
+      {% if i.torneo.estado == 'cancelado' %}<span class="badge bg-danger">Torneo cancelado</span>
+      {% elif i.torneo.estado == 'finalizado' %}<span class="badge bg-secondary">Torneo finalizado</span>
+      {% elif i.torneo.estado == 'en_progreso' %}<span class="badge bg-primary">Torneo en progreso</span>
+      {% else %}<span class="badge bg-success">Programado</span>{% endif %}
+
+      {% if i.estado == 'cancelada' %}<span class="badge bg-dark">Inscripción cancelada{% if i.cancelada_en_progreso %} (con el torneo en progreso){% endif %}</span>{% endif %}
+      {% if i.unido_en_progreso %}<span class="badge bg-info text-dark">Unido tarde</span>{% endif %}
+      {% if i.asistencia.participo %}<span class="badge bg-success">Participó</span>
+      {% elif i.torneo.estado == 'finalizado' and i.estado == 'activa' %}<span class="badge bg-warning text-dark">No participó</span>{% endif %}
+    </div>
+
+    <ul class="small text-muted mb-2 ps-3">
+      <li>Inscrito el {{ i.fecha_inscripcion|date:"d/m/Y H:i" }}{% if i.unido_en_progreso %}, con el torneo ya en progreso{% endif %}.</li>
+      {% if i.estado == 'cancelada' and i.fecha_cancelacion %}<li>Inscripción cancelada el {{ i.fecha_cancelacion|date:"d/m/Y H:i" }}.</li>{% endif %}
+      {% if i.torneo.estado == 'cancelado' and i.torneo.cancelado_el %}<li>Torneo cancelado el {{ i.torneo.cancelado_el|date:"d/m/Y H:i" }}.</li>{% endif %}
+      {% if i.asistencia.participo and i.asistencia.fecha_registro %}<li>Asistencia registrada el {{ i.asistencia.fecha_registro|date:"d/m/Y H:i" }}.</li>{% endif %}
+
+      {% if i.pago.estado == 'pagado' %}
+      <li>
+        Pago de ${{ i.pago.monto }} realizado el {{ i.pago.fecha_pago|date:"d/m/Y H:i" }}
+        {% if i.pago.metodo == 'webpay' %}con Webpay
+          {% if i.pago.authorization_code %}(código de autorización {{ i.pago.authorization_code }}{% if i.pago.buy_order %}, orden {{ i.pago.buy_order }}{% endif %}){% endif %}
+        {% else %}registrado por el staff{% if not es_propio and i.pago.registrado_por %} ({{ i.pago.registrado_por.username }}){% endif %}{% endif %}.
+      </li>
+      {% if i.pago.nota %}<li>Nota del administrador: {{ i.pago.nota }}</li>{% endif %}
+      {% elif i.torneo.costo > 0 %}
+      <li>Pago de ${{ i.torneo.costo }} pendiente.</li>
+      {% else %}
+      <li>Torneo sin costo de inscripción.</li>
+      {% endif %}
+      {% if not es_propio and i.pago.fecha_reversion %}<li>Un pago manual fue revertido el {{ i.pago.fecha_reversion|date:"d/m/Y H:i" }}{% if i.pago.revertido_por %} por {{ i.pago.revertido_por.username }}{% endif %}.</li>{% endif %}
+    </ul>
+
+    {% if i.torneo.estado == 'cancelado' and i.pago.estado == 'pagado' %}
+    <div class="alert alert-warning py-1 px-2 small mb-2">Este torneo se pagó y fue cancelado: corresponde coordinar el reembolso con un administrador.</div>
+    {% endif %}
+
+    {% if i.cuenta %}
+      {% if not i.resultado %}<p class="small mb-0 text-muted">Suma puntos de tienda; aún sin resultado registrado.</p>{% endif %}
+    {% else %}
+    <p class="small mb-0 text-muted">No suma puntos: {{ i.motivo|lower }}.</p>
+    {% endif %}
   </div>
 </div>
+{% empty %}
+<div class="text-center text-muted py-5"><p>Aún no hay torneos en este historial.</p></div>
+{% endfor %}
 
 {% if not es_propio %}
 <a href="{% url 'participacion_lista' %}" class="btn btn-negro">Volver a participación</a>

@@ -18,3 +18,18 @@ def inscripciones_validas():
             .filter(estado='activa', asistencia__participo=True)
             .exclude(torneo__estado='cancelado')
             .filter(Q(pago__estado='pagado') | Q(torneo__costo=0)))
+
+def motivo_no_valida(inscripcion):
+    """Explica por que una inscripcion NO suma puntos (None si suma).
+    Mantener identica a inscripciones_validas(): son las mismas reglas."""
+    if inscripcion.estado != 'activa':
+        return 'La inscripción fue cancelada'
+    if inscripcion.torneo.estado == 'cancelado':
+        return 'El torneo fue cancelado'
+    asistencia = getattr(inscripcion, 'asistencia', None)
+    if asistencia is None or not asistencia.participo:
+        return 'No tiene asistencia registrada'
+    pago = getattr(inscripcion, 'pago', None)
+    if inscripcion.torneo.costo > 0 and (pago is None or pago.estado != 'pagado'):
+        return 'El pago está pendiente'
+    return None
