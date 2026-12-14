@@ -62,9 +62,19 @@
       <a href="{% url 'lista_inscritos' torneo.pk %}" class="btn btn-outline-primary">Ver inscritos y pagos</a>
       {% if torneo.estado == 'programado' %}
       <a href="{% url 'torneo_editar' torneo.pk %}" class="btn btn-outline-secondary">Editar torneo</a>
-      <a href="{% url 'torneo_cancelar' torneo.pk %}" class="btn btn-outline-warning">Cancelar torneo</a>
+      <a href="{% url 'torneo_cancelar' torneo.pk %}" class="btn btn-outline-warning"
+         data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+         data-accion="{% url 'torneo_cancelar' torneo.pk %}"
+         data-titulo="Cancelar torneo"
+         data-mensaje="¿Seguro que quieres cancelar «{{ torneo.nombre }}»? Seguirá existiendo con estado Cancelado, y los jugadores que ya pagaron deberán pedir su reembolso a un administrador."
+         data-boton="Sí, cancelar torneo" data-estilo="btn-warning">Cancelar torneo</a>
       {% endif %}
-      <a href="{% url 'torneo_eliminar' torneo.pk %}" class="btn btn-outline-danger">Eliminar torneo</a>
+      <a href="{% url 'torneo_eliminar' torneo.pk %}" class="btn btn-outline-danger"
+          data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+          data-accion="{% url 'torneo_eliminar' torneo.pk %}"
+          data-titulo="Eliminar torneo"
+          data-mensaje="¿Seguro que quieres eliminar «{{ torneo.nombre }}» de forma permanente? No se puede deshacer. Si el torneo tiene inscripciones, no podrá eliminarse y deberás cancelarlo."
+          data-boton="Sí, eliminar torneo" data-estilo="btn-danger">Eliminar torneo</a>
     </div>
     {% endif %}
   </div>
