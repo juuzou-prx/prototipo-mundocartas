@@ -7,9 +7,10 @@ from torneos.models import Torneo
 from .forms import ResultadoForm
 from .models import Resultado, Ranking
 from torneos.models import Juego, Torneo
-from .puntos import inscripciones_validas
+from .puntos import inscripciones_validas, motivo_no_valida
 from django.db.models import Q, Sum
 from django.contrib.auth import get_user_model
+
 
 
 def _inscripciones_disponibles(torneo, resultado=None):
@@ -98,12 +99,23 @@ def ranking_lista(request):
         'titulo': 'Ranking de jugadores'})
 
 def _contexto_historial(usuario):
-    participaciones = (inscripciones_validas()
-                       .filter(usuario=usuario)
-                       .select_related('torneo__juego', 'resultado')
-                       .order_by('-torneo__fecha', '-torneo__hora'))
-    total = Resultado.objects.filter(inscripcion__in=participaciones).aggregate(total=Sum('puntos'))['total'] or 0
-    return {'jugador': usuario, 'participaciones': participaciones, 'total_puntos': total}
+    """Todas las inscripciones del jugador (tambien cancelaciones y torneos cancelados),
+    marcando cuales suman puntos y por que no suman las que no lo hacen."""
+    inscripciones = list(Inscripcion.objects
+                         .filter(usuario=usuario)
+                         .select_related('torneo__juego', 'pago', 'asistencia', 'resultado',
+                                         'pago__registrado_por', 'pago__revertido_por')
+                         .order_by('-torneo__fecha', '-torneo__hora'))
+    validas = set(inscripciones_validas().filter(usuario=usuario).values_list('pk', flat=True))
+    total = 0
+    for i in inscripciones:
+        i.cuenta = i.pk in validas
+        i.motivo = motivo_no_valida(i)
+        resultado = getattr(i, 'resultado', None)
+        if i.cuenta and resultado:
+            total += resultado.puntos
+    return {'jugador': usuario, 'inscripciones': inscripciones,
+            'torneos_jugados': len(validas), 'total_puntos': total}
 
 
 @login_required
