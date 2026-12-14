@@ -49,7 +49,12 @@
         </form>
         {% endif %}
         {% if i.torneo.esta_abierto and not i.asistencia.participo %}
-        <a href="{% url 'cancelar_inscripcion' i.pk %}" class="btn btn-sm btn-outline-danger">Cancelar inscripción</a>
+        <a href="{% url 'cancelar_inscripcion' i.pk %}" class="btn btn-sm btn-outline-danger"
+           data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+           data-accion="{% url 'cancelar_inscripcion' i.pk %}"
+           data-titulo="Cancelar inscripción"
+           data-mensaje="¿Seguro que quieres cancelar tu inscripción en «{{ i.torneo.nombre }}»?{% if i.pago.estado == 'pagado' %} Como ya pagaste este torneo, deberás pedir el reembolso a un administrador.{% endif %}"
+           data-boton="Sí, cancelar inscripción" data-estilo="btn-danger">Cancelar inscripción</a>
         {% endif %}
       </div>
     </div>

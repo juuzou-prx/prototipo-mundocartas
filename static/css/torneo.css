@@ -1,0 +1,89 @@
+.carta-tcg {
+  --carta-borde: #2b303a;
+  --carta-precio: #0d6efd;
+  border: 2px solid var(--carta-borde);
+  border-radius: 16px;
+  padding: 8px;
+  background: linear-gradient(145deg, #d8dde4, #b8c1cc);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.carta-tcg:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+.carta-tcg-interior {
+  border: 1.5px solid var(--carta-borde);
+  border-radius: 10px;
+  background-color: #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.carta-tcg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.carta-tcg-juego {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #1f242d;
+}
+
+.carta-tcg-precio {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--carta-precio);
+}
+
+.carta-tcg-arte {
+  border: 1.5px solid var(--carta-borde);
+  border-radius: 6px;
+  background-color: #f8f9fa;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carta-tcg-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+
+.carta-tcg-cinta {
+  border: 1.5px solid var(--carta-borde);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  background-color: #f1f3f5;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 3px 6px;
+  margin: -2px 8px 10px 8px;
+  color: #212529;
+}
+
+.carta-tcg-caja-inferior {
+  border: 1.5px solid var(--carta-borde);
+  border-radius: 8px;
+  padding: 10px;
+  background-color: #fafafa;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
