@@ -10,6 +10,7 @@ from django.db.models import Sum
 from inscripciones.models import Inscripcion, Pago
 
 from django.db.models import Count, Q
+from recompensas.models import Recompensa
 
 @staff_requerido
 def juego_lista(request):
@@ -266,6 +267,19 @@ def estadisticas_generales(request):
         'torneos': [j.total_torneos for j in juegos],
         'dias': dias,
     }
+
+    top_recompensas = (
+        Recompensa.objects.annotate(total=Count('canjes'))
+        .filter(total__gt=0)
+        .order_by('-total', 'nombre')[:8]
+    )
+    datos['recompensas'] = [r.nombre for r in top_recompensas]
+    datos['canjes'] = [r.total for r in top_recompensas]
+
+    de_finalizados = Inscripcion.objects.filter(estado='activa', torneo__estado='finalizado')
+    participaron = de_finalizados.filter(asistencia__participo=True).count()
+    datos['asistencia'] = [participaron, de_finalizados.count() - participaron]
+
     mas_popular = juegos[0] if juegos and juegos[0].inscritos > 0 else None
     return render(
         request,

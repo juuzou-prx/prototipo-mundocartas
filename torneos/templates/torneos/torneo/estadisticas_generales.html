@@ -27,6 +27,22 @@
       <canvas id="grafDias"></canvas>
     </div>
   </div>
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Recompensas más canjeadas</h2>
+      {% if datos.recompensas %}
+      <canvas id="grafRecompensas"></canvas>
+      {% else %}
+      <p class="text-muted text-center mb-0">Aún no hay canjes.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Asistencia general</h2>
+      <canvas id="grafAsistencia"></canvas>
+    </div>
+  </div>
 </div>
 
 {{ datos|json_script:"datos-generales" }}
@@ -57,6 +73,26 @@
       datasets: [{ data: d.dias, backgroundColor: '#fd7e14' }]
     },
     options: opcionesBarras
+  });
+
+  if (d.recompensas && d.recompensas.length > 0) {
+    new Chart(document.getElementById('grafRecompensas'), {
+      type: 'bar',
+      data: { labels: d.recompensas, datasets: [{ data: d.canjes, backgroundColor: '#5b2a86' }] },
+      options: {
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+
+  new Chart(document.getElementById('grafAsistencia'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Participaron', 'No se presentaron'],
+      datasets: [{ data: d.asistencia, backgroundColor: ['#198754', '#dc3545'] }]
+    }
   });
 </script>
 {% endblock %}
