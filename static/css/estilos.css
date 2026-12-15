@@ -169,3 +169,32 @@ a {
   width: 60px;
   object-fit: contain;
 }
+
+.menu-hover {
+  position: relative;
+}
+
+.menu-hover:hover > .dropdown-menu {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 0;
+  z-index: 1050;
+}
+
+.navbar-mc .dropdown-menu {
+  background-color: var(--mc-negro);
+  border: 1px solid #333333;
+  border-radius: 0;
+}
+
+.navbar-mc .dropdown-item {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.navbar-mc .dropdown-item:hover {
+  background-color: var(--mc-azul);
+  color: #ffffff;
+}
