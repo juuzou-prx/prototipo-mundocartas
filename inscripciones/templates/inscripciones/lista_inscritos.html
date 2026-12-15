@@ -25,7 +25,7 @@
           <td>{{ forloop.counter }}</td>
           <td>
           {{ i.usuario.get_full_name|default:i.usuario.username }}
-          {% if i.unido_en_progreso %}<span class="badge bg-info text-dark ms-1">Unido tarde</span>{% endif %}
+          {% if i.unido_en_progreso %}<span class="badge etiqueta-tarde ms-1">Unido tarde</span>{% endif %}
           {% if i.fecha_cancelacion %}<span class="badge bg-warning text-dark ms-1" title="Canceló el {{ i.fecha_cancelacion|date:'d/m/Y H:i' }}">Se volvió a unir</span>{% endif %}
           </td>
           <td>{{ i.usuario.email|default:"-" }}</td>

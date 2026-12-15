@@ -24,13 +24,13 @@
       <p class="mb-2">{{ i.torneo.fecha|date:"d/m/Y" }} a las {{ i.torneo.hora|time:"H:i" }}</p>
       {% if i.torneo.estado == 'cancelado' %}<span class="badge bg-danger">Torneo cancelado</span>
       {% elif i.torneo.estado == 'finalizado' %}<span class="badge bg-secondary">Torneo finalizado</span>
-      {% elif i.torneo.estado == 'en_progreso' %}<span class="badge bg-primary">Torneo en progreso</span>
-      {% else %}<span class="badge bg-success">Programado</span>{% endif %}
+      {% elif i.torneo.estado == 'en_progreso' %}<span class="badge estado-en-progreso">Torneo en progreso</span>
+      {% else %}<span class="badge estado-programado">Programado</span>{% endif %}
       {% if i.pago.estado == 'pagado' %}<span class="badge bg-success">Pagado</span>
       {% elif i.torneo.costo > 0 %}<span class="badge bg-warning text-dark">Pago pendiente</span>
       {% else %}<span class="badge bg-secondary">Sin costo</span>{% endif %}
 
-      {% if i.unido_en_progreso %}<span class="badge bg-info text-dark">Unido tarde</span>{% endif %}
+      {% if i.unido_en_progreso %}<span class="badge etiqueta-tarde">Unido tarde</span>{% endif %}
       {% if i.pago.estado == 'pagado' %}
       <p class="small text-muted mb-0 mt-2">Pagado el {{ i.pago.fecha_pago|date:"d/m/Y H:i" }} · {% if i.pago.metodo == 'webpay' %}Webpay{% else %}Registrado por el staff{% endif %}{% if i.pago.nota %} · {{ i.pago.nota }}{% endif %}</p>
       {% endif %}
