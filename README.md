@@ -111,8 +111,49 @@ El sistema usa **un solo mecanismo de permisos: el *Staff status* (`is_staff`) d
 - **Gestión de Usuarios (`usuarios`):** registro de jugadores, inicio y cierre de sesión, perfiles y roles.
 - **Juegos y Torneos (`torneos`):** mantenedor de juegos con imagen, creación, edición y cancelación de torneos, control de cupos, fechas, horarios, reglas y costos de inscripción.
 - **Inscripciones, Pagos y Asistencia (`inscripciones`):** inscripción en línea a torneos con control de cupos, historial en *Mis torneos*, cancelación de la inscripción, pago en línea con Webpay Plus, registro manual del pago por el administrador, lista de inscritos y registro de asistencia.
-- **Resultados y Rankings (`resultados`):** registro de resultados por torneo y tabla de posiciones (en desarrollo).
-- **Sistema de Recompensas (`recompensas`):** catálogo de premios y canjes según el desempeño de los jugadores (en desarrollo).
+- **Resultados y Rankings (`resultados`):** registro de resultados por torneo, ranking por juego e historial de cada jugador.
+- **Sistema de Recompensas (`recompensas`):** catálogo de premios, tienda de canje con puntos, y consulta de participación para el administrador.
+
+
+## Sistema de puntos
+
+Todas las reglas de puntos viven en **un solo archivo: `resultados/puntos.py`**. El Ranking (`resultados`) y la tienda (`recompensas`) leen de ahí, así que no puede haber dos criterios distintos.
+
+**Inscripciones válidas.** Solo cuentan para puntos las inscripciones que cumplen todo esto:
+
+- están **activas** (no canceladas);
+- tienen la **asistencia registrada** (`participó`);
+- son de un torneo **no cancelado**;
+- tienen el **pago al día** o el torneo es **gratuito**.
+
+**Cuántos puntos se ganan** (se cambian solo en `resultados/puntos.py`):
+
+| Concepto | Puntos |
+| :--- | :--- |
+| Cada inscripción válida | 5 |
+| 1° lugar | 35 |
+| 2° lugar | 25 |
+| 3° lugar | 20 |
+| 4° lugar | 15 |
+| 5° lugar | 10 |
+| 6° lugar | 8 |
+| 7° lugar | 5 |
+| 8° lugar | 2 |
+| Otras posiciones | 0 |
+
+Los puntos de cada resultado **se calculan solos a partir de la posición**; el administrador solo registra la posición.
+
+**Dos usos de la misma fuente:**
+
+- **Ranking:** suma los puntos de los resultados válidos, por jugador y por juego. Nunca baja por canjear.
+- **Tienda:** puntos disponibles = (5 × inscripciones válidas + puntos de sus resultados válidos) − puntos gastados en canjes.
+
+El ranking se recalcula automáticamente cuando cambia un resultado, una inscripción, un pago, una asistencia o un torneo.
+
+**Saldos negativos.** Si después de canjear se revierte un pago o se quita una asistencia, el saldo puede quedar negativo. Ese jugador no puede canjear y el administrador lo ve en la pantalla *Participación*.
+
+**Canjes simultáneos.** Cada canje bloquea al usuario con `select_for_update()` dentro de una transacción y valida el saldo después del bloqueo, así dos canjes a la vez no gastan los mismos puntos. Como la base es SQLite, `settings.py` usa `transaction_mode: IMMEDIATE`.
+
 
 ## Flujo de trabajo
 

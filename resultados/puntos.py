@@ -4,7 +4,7 @@ from inscripciones.models import Inscripcion
 
 # Para cambiar cuantos puntos se ganan, solo se modifican estos valores:
 PUNTOS_POR_INSCRIPCION = 5                   
-PUNTOS_POR_POSICION = {1: 30, 2: 20, 3: 10}  
+PUNTOS_POR_POSICION = {1: 35, 2: 25, 3: 20, 4: 15, 5: 10, 6: 8, 7: 5, 8: 2,}  
 
 
 def puntos_de_posicion(posicion):
