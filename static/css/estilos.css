@@ -231,3 +231,16 @@ a {
 /* Versión rellena*/
 .btn-morado { background-color: #5b2a86; border-color: #5b2a86; color: #fff; }
 .btn-morado:hover { background-color: #47206a; border-color: #47206a; color: #fff; }
+
+/* Barra en pantallas pequeñas: los enlaces de Torneos quedan siempre visibles */
+@media (max-width: 991.98px) {
+  .menu-hover > .dropdown-menu,
+  .menu-hover:hover > .dropdown-menu {
+    display: block;
+    position: static;
+    border: 0;
+    background: transparent;
+    padding: 0 0 0 1rem;
+  }
+  .menu-hover > .dropdown-toggle::after { display: none; }
+}
