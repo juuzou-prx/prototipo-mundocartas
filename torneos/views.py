@@ -238,5 +238,7 @@ def estadisticas_torneo(request, pk):
         'sin_costo': n_activas if torneo.costo == 0 else 0,
         'pendientes': 0 if torneo.costo == 0 else n_activas - webpay - manual,
         'recaudado': recaudado,
+        'cupo_maximo': torneo.cupo_maximo,
+        'cupos_libres': max(torneo.cupo_maximo - n_activas, 0),
     }
     return render(request, 'torneos/torneo/estadisticas_torneo.html', {'torneo': torneo, 'datos': datos})
