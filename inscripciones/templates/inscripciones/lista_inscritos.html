@@ -13,7 +13,6 @@
         <tr>
           <th>#</th>
           <th>Jugador</th>
-          <th>Correo</th>
           <th>Fecha de inscripción</th>
           <th>Pago</th>
           <th>Participó</th>
@@ -28,7 +27,7 @@
           {% if i.unido_en_progreso %}<span class="badge etiqueta-tarde ms-1">Unido tarde</span>{% endif %}
           {% if i.fecha_cancelacion %}<span class="badge bg-warning text-dark ms-1" title="Canceló el {{ i.fecha_cancelacion|date:'d/m/Y H:i' }}">Se volvió a unir</span>{% endif %}
           </td>
-          <td>{{ i.usuario.email|default:"-" }}</td>
+          
           <td>{{ i.fecha_inscripcion|date:"d/m/Y H:i" }}</td>
           <td>
             {% if i.pago.estado == 'pagado' %}
@@ -63,7 +62,7 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="6" class="text-center text-muted py-4">Aún no hay jugadores inscritos.</td></tr>
+        <tr><td colspan="5" class="text-center text-muted py-4">Aún no hay jugadores inscritos.</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -77,7 +76,6 @@
       <thead class="table-dark">
         <tr>
           <th>Jugador</th>
-          <th>Correo</th>
           <th>Canceló el</th>
           <th>Pago</th>
         </tr>
@@ -86,7 +84,7 @@
         {% for c in cancelados %}
         <tr>
           <td>{{ c.usuario.get_full_name|default:c.usuario.username }}</td>
-          <td>{{ c.usuario.email|default:"-" }}</td>
+          
           <td>
             {% if c.fecha_cancelacion %}{{ c.fecha_cancelacion|date:"d/m/Y H:i" }}{% else %}-{% endif %}
             {% if c.cancelada_en_progreso %}<span class="badge bg-danger ms-1">Canceló con el torneo en progreso</span>{% endif %}
@@ -103,7 +101,7 @@
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="4" class="text-center text-muted py-4">Nadie ha cancelado.</td></tr>
+        <tr><td colspan="3" class="text-center text-muted py-4">Nadie ha cancelado.</td></tr>
         {% endfor %}
       </tbody>
     </table>
