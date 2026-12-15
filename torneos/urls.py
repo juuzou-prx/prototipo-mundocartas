@@ -18,4 +18,5 @@ urlpatterns = [
     path('juegos/<int:pk>/eliminar/', views.juego_eliminar, name='juego_eliminar'),
 
     path('estadisticas/', views.estadisticas_torneos, name='estadisticas_torneos'),
+    path('estadisticas/<int:pk>/', views.estadisticas_torneo, name='estadisticas_torneo'),
 ]

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas · {{ torneo.nombre }}{% endblock %}
+{% block content %}
+<h1 class="titulo-seccion">{{ torneo.nombre }}</h1>
+<p class="text-muted mb-4">{{ torneo.fecha|date:"d/m/Y" }} · {{ torneo.juego.nombre }}</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Inscritos activos</div><div class="h3 mb-0">{{ datos.activos }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Participaron</div><div class="h3 mb-0">{{ datos.participaron }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">No se presentaron</div><div class="h3 mb-0">{{ datos.no_se_presentaron }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Llegaron tarde</div><div class="h3 mb-0">{{ datos.tarde }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Cancelaron</div><div class="h3 mb-0">{{ datos.canceladas }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Pagaron con Webpay</div><div class="h3 mb-0">{{ datos.webpay }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Pagos manuales</div><div class="h3 mb-0">{{ datos.manual }}</div></div></div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-3 h-100">
+      {% if torneo.costo == 0 %}
+      <div class="small text-muted">Sin costo</div><div class="h3 mb-0">{{ datos.sin_costo }}</div>
+      {% else %}
+      <div class="small text-muted">Pagos pendientes</div><div class="h3 mb-0">{{ datos.pendientes }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<p class="fs-5">Recaudado: <strong>${{ datos.recaudado }}</strong></p>
+
+<a href="{% url 'estadisticas_torneos' %}" class="btn btn-outline-dark">Volver a estadísticas</a>
+{% endblock %}
