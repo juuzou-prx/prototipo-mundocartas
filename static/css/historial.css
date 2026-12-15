@@ -1,0 +1,241 @@
+
+.hist-resumen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+}
+
+.hist-stat {
+  display: flex;
+  flex-direction: column;
+  background: var(--mc-gris);
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid var(--mc-azul);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1.2rem;
+}
+
+.hist-stat-num {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--mc-negro);
+}
+
+.hist-stat-txt {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+/* ---- filtros ---- */
+.hist-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.hist-filtro {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  color: #374151;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.3rem 0.95rem;
+}
+
+.hist-filtro:hover {
+  border-color: var(--mc-azul);
+  color: var(--mc-azul);
+}
+
+.hist-filtro.activo {
+  background: var(--mc-negro);
+  border-color: var(--mc-negro);
+  color: #ffffff;
+}
+
+/* ---- linea de tiempo ---- */
+.hist-linea {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 2px solid #e5e7eb;
+}
+
+.hist-item {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+.hist-item[hidden] {
+  display: none;
+}
+
+.hist-punto {
+  position: absolute;
+  left: calc(-1.95rem - 1px);
+  top: 1.35rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: #9ca3af;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #e5e7eb;
+}
+
+.hist-item.jugado .hist-punto { background: #198754; }
+.hist-item.cancelado .hist-punto { background: #dc3545; }
+.hist-item.otro .hist-punto { background: var(--mc-azul); }
+
+/* ---- tarjeta ---- */
+.hist-tarjeta {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #9ca3af;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  padding: 1rem 1.25rem;
+}
+
+.hist-item.jugado .hist-tarjeta { border-left-color: #198754; }
+.hist-item.cancelado .hist-tarjeta { border-left-color: #dc3545; }
+.hist-item.otro .hist-tarjeta { border-left-color: var(--mc-azul); }
+
+.hist-cabecera-tarjeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.hist-juego {
+  display: inline-block;
+  background: var(--mc-gris);
+  border-radius: 999px;
+  color: #4b5563;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 0.1rem 0.6rem;
+  text-transform: uppercase;
+}
+
+.hist-titulo {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.35rem 0 0.1rem;
+}
+
+.hist-fecha {
+  color: #6b7280;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.hist-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.75rem 0 0;
+}
+
+/* ---- medalla de posicion ---- */
+.hist-lado {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.hist-medalla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 0.15rem;
+  background: var(--mc-gris);
+  border: 2px solid #d1d5db;
+  border-radius: 50%;
+  color: var(--mc-negro);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.hist-medalla.pos-1 { background: #fff3c4; border-color: #e0b400; color: #7a5c00; }
+.hist-medalla.pos-2 { background: #eceff3; border-color: #9aa4b2; color: #4b5563; }
+.hist-medalla.pos-3 { background: #f7e0cc; border-color: #c27a3a; color: #7a4515; }
+
+.hist-pts {
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+/* ---- bloques de detalle ---- */
+.hist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #f0f1f3;
+}
+
+.hist-bloque h3 {
+  color: #6b7280;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+}
+
+.hist-bloque ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+.hist-bloque li {
+  margin-bottom: 0.25rem;
+}
+
+.hist-ok { color: #146c43; font-weight: 600; }
+.hist-pend { color: #b45309; font-weight: 600; }
+.hist-mal { color: #b02a37; font-weight: 600; }
+
+.hist-nota {
+  background: var(--mc-gris);
+  border-left: 3px solid var(--mc-azul);
+  border-radius: 0.25rem;
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.hist-aviso {
+  margin-top: 0.9rem;
+}
+
+.hist-pie {
+  margin-top: 0.9rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #f0f1f3;
+  font-size: 0.85rem;
+}
+
+.hist-pie.suma { color: #146c43; }
+.hist-pie.nosuma { color: #6b7280; }
+
+@media (max-width: 768px) {
+  .hist-grid { grid-template-columns: 1fr; }
+  .hist-cabecera-tarjeta { flex-direction: column; }
+  .hist-lado { text-align: left; }
+  .hist-medalla { margin-left: 0; }
+}
