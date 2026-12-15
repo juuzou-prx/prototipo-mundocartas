@@ -96,9 +96,7 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="footer-mc text-center py-4">
-        Mundo Cartas · Sistema de gestión de torneos
-    </footer>
+    {% include "includes/footer.html" %}
 
     {% if user.is_authenticated %}
     <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-hidden="true">
