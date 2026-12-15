@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas · {{ torneo.nombre }}{% endblock %}
+{% block content %}
+<h1 class="titulo-seccion">{{ torneo.nombre }}</h1>
+<p class="text-muted mb-4">{{ torneo.fecha|date:"d/m/Y" }} · {{ torneo.juego.nombre }}</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Inscritos activos</div><div class="h3 mb-0">{{ datos.activos }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Participaron</div><div class="h3 mb-0">{{ datos.participaron }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">No se presentaron</div><div class="h3 mb-0">{{ datos.no_se_presentaron }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Llegaron tarde</div><div class="h3 mb-0">{{ datos.tarde }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Cancelaron</div><div class="h3 mb-0">{{ datos.canceladas }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Pagaron con Webpay</div><div class="h3 mb-0">{{ datos.webpay }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="border rounded p-3 h-100"><div class="small text-muted">Pagos manuales</div><div class="h3 mb-0">{{ datos.manual }}</div></div></div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-3 h-100">
+      {% if torneo.costo == 0 %}
+      <div class="small text-muted">Sin costo</div><div class="h3 mb-0">{{ datos.sin_costo }}</div>
+      {% else %}
+      <div class="small text-muted">Pagos pendientes</div><div class="h3 mb-0">{{ datos.pendientes }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<p class="fs-5 mb-1">Cupos ocupados: <strong>{{ datos.activos }} de {{ datos.cupo_maximo }}</strong></p>
+<p class="fs-5">Recaudado: <strong>${{ datos.recaudado }}</strong></p>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-xl-3">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Asistencia</h2>
+      <canvas id="grafAsistencia"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Pagos</h2>
+      <canvas id="grafPagos"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Inscritos</h2>
+      <canvas id="grafInscritos"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Cupos</h2>
+      <canvas id="grafCupos"></canvas>
+    </div>
+  </div>
+</div>
+
+<a href="{% url 'estadisticas_torneos' %}" class="btn btn-outline-dark">Volver a estadísticas</a>
+
+{{ datos|json_script:"datos-torneo" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const d = JSON.parse(document.getElementById('datos-torneo').textContent);
+  const sinCosto = Number("{{ torneo.costo }}") === 0;
+
+  new Chart(document.getElementById('grafAsistencia'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Participaron', 'No se presentaron'],
+      datasets: [{ data: [d.participaron, d.no_se_presentaron], backgroundColor: ['#198754', '#dc3545'] }]
+    }
+  });
+
+  new Chart(document.getElementById('grafPagos'), {
+    type: 'doughnut',
+    data: {
+      labels: sinCosto ? ['Sin costo'] : ['Webpay', 'Manual', 'Pendientes'],
+      datasets: [{
+        data: sinCosto ? [d.sin_costo] : [d.webpay, d.manual, d.pendientes],
+        backgroundColor: sinCosto ? ['#6c757d'] : ['#2f6fd0', '#6c757d', '#ffc107']
+      }]
+    }
+  });
+
+  new Chart(document.getElementById('grafInscritos'), {
+    type: 'bar',
+    data: {
+      labels: ['Activos', 'Llegaron tarde', 'Cancelaron'],
+      datasets: [{ data: [d.activos, d.tarde, d.canceladas], backgroundColor: ['#2f6fd0', '#fd7e14', '#dc3545'] }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+
+  new Chart(document.getElementById('grafCupos'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Ocupados', 'Libres'],
+      datasets: [{ data: [d.activos, d.cupos_libres], backgroundColor: ['#2f6fd0', '#dee2e6'] }]
+    }
+  });
+</script>
+{% endblock %}

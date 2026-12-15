@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas de torneos{% endblock %}
+{% block content %}
+<h1 class="titulo-seccion">Estadísticas de torneos</h1>
+<p class="text-muted mb-4">Elige un torneo finalizado para ver sus gráficos.</p>
+
+{% if torneos %}
+<div class="list-group">
+  {% for t in torneos %}
+  <a href="{% url 'estadisticas_torneo' t.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+    <span class="fw-semibold">{{ t.nombre }}</span>
+    <span class="text-muted small">{{ t.fecha|date:"d/m/Y" }} · {{ t.juego.nombre }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Aún no hay torneos finalizados.</p>
+{% endif %}
+{% endblock %}

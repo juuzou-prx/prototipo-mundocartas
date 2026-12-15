@@ -6,6 +6,12 @@ from django.db.models import ProtectedError
 from django.utils import timezone
 from .models import Juego, Torneo, MINUTOS_ANTES_PARA_INICIAR
 
+from django.db.models import Sum
+from inscripciones.models import Inscripcion, Pago
+
+from django.db.models import Count, Q
+from recompensas.models import Recompensa
+
 @staff_requerido
 def juego_lista(request):
     juegos = Juego.objects.all()
@@ -204,3 +210,79 @@ def torneo_finalizar(request, pk):
         messages.success(request, 'Torneo finalizado correctamente.')
         return redirect('torneo_lista')
     return render(request, 'torneos/torneo/finalizar.html', {'torneo': torneo})
+
+@staff_requerido
+def estadisticas_torneos(request):
+    torneos = Torneo.objects.filter(estado='finalizado').select_related('juego').order_by('-fecha', '-hora')
+    return render(request, 'torneos/torneo/estadisticas_seleccion.html', {'torneos': torneos})
+
+
+@staff_requerido
+def estadisticas_torneo(request, pk):
+    torneo = get_object_or_404(Torneo.objects.select_related('juego'), pk=pk, estado='finalizado')
+    inscripciones = Inscripcion.objects.filter(torneo=torneo)
+    activas = inscripciones.filter(estado='activa')
+    n_activas = activas.count()
+
+    participaron = activas.filter(asistencia__participo=True).count()
+    pagados = Pago.objects.filter(inscripcion__in=activas, estado='pagado')
+    webpay = pagados.filter(metodo='webpay').count()
+    manual = pagados.filter(metodo='manual').count()
+    recaudado = Pago.objects.filter(inscripcion__torneo=torneo, estado='pagado').aggregate(total=Sum('monto'))['total'] or 0
+
+    datos = {
+        'activos': n_activas,
+        'canceladas': inscripciones.filter(estado='cancelada').count(),
+        'tarde': activas.filter(unido_en_progreso=True).count(),
+        'participaron': participaron,
+        'no_se_presentaron': n_activas - participaron,
+        'webpay': webpay,
+        'manual': manual,
+        'sin_costo': n_activas if torneo.costo == 0 else 0,
+        'pendientes': 0 if torneo.costo == 0 else n_activas - webpay - manual,
+        'recaudado': recaudado,
+        'cupo_maximo': torneo.cupo_maximo,
+        'cupos_libres': max(torneo.cupo_maximo - n_activas, 0),
+    }
+    return render(request, 'torneos/torneo/estadisticas_torneo.html', {'torneo': torneo, 'datos': datos})
+
+@staff_requerido
+def estadisticas_generales(request):
+    juegos = Juego.objects.annotate(
+        inscritos=Count(
+            'torneos__inscripciones',
+            filter=Q(torneos__inscripciones__estado='activa') & ~Q(torneos__estado='cancelado'),
+            distinct=True,
+        ),
+        total_torneos=Count('torneos', filter=~Q(torneos__estado='cancelado'), distinct=True),
+    ).order_by('-inscritos', 'nombre')
+
+    dias = [0] * 7  # lunes a domingo
+    for fecha in Torneo.objects.exclude(estado='cancelado').values_list('fecha', flat=True):
+        dias[fecha.weekday()] += 1
+
+    datos = {
+        'juegos': [j.nombre for j in juegos],
+        'inscritos': [j.inscritos for j in juegos],
+        'torneos': [j.total_torneos for j in juegos],
+        'dias': dias,
+    }
+
+    top_recompensas = (
+        Recompensa.objects.annotate(total=Count('canjes'))
+        .filter(total__gt=0)
+        .order_by('-total', 'nombre')[:8]
+    )
+    datos['recompensas'] = [r.nombre for r in top_recompensas]
+    datos['canjes'] = [r.total for r in top_recompensas]
+
+    de_finalizados = Inscripcion.objects.filter(estado='activa', torneo__estado='finalizado')
+    participaron = de_finalizados.filter(asistencia__participo=True).count()
+    datos['asistencia'] = [participaron, de_finalizados.count() - participaron]
+
+    mas_popular = juegos[0] if juegos and juegos[0].inscritos > 0 else None
+    return render(
+        request,
+        'torneos/torneo/estadisticas_generales.html',
+        {'datos': datos, 'mas_popular': mas_popular},
+    )

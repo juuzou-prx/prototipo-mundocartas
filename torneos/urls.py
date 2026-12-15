@@ -16,4 +16,8 @@ urlpatterns = [
     path('juegos/nuevo/', views.juego_crear, name='juego_crear'),
     path('juegos/<int:pk>/editar/', views.juego_editar, name='juego_editar'),
     path('juegos/<int:pk>/eliminar/', views.juego_eliminar, name='juego_eliminar'),
+
+    path('estadisticas/', views.estadisticas_torneos, name='estadisticas_torneos'),
+    path('estadisticas/general/', views.estadisticas_generales, name='estadisticas_generales'),
+    path('estadisticas/<int:pk>/', views.estadisticas_torneo, name='estadisticas_torneo'),
 ]
