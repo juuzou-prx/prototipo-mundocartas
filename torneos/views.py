@@ -9,6 +9,8 @@ from .models import Juego, Torneo, MINUTOS_ANTES_PARA_INICIAR
 from django.db.models import Sum
 from inscripciones.models import Inscripcion, Pago
 
+from django.db.models import Count, Q
+
 @staff_requerido
 def juego_lista(request):
     juegos = Juego.objects.all()
@@ -242,3 +244,31 @@ def estadisticas_torneo(request, pk):
         'cupos_libres': max(torneo.cupo_maximo - n_activas, 0),
     }
     return render(request, 'torneos/torneo/estadisticas_torneo.html', {'torneo': torneo, 'datos': datos})
+
+@staff_requerido
+def estadisticas_generales(request):
+    juegos = Juego.objects.annotate(
+        inscritos=Count(
+            'torneos__inscripciones',
+            filter=Q(torneos__inscripciones__estado='activa') & ~Q(torneos__estado='cancelado'),
+            distinct=True,
+        ),
+        total_torneos=Count('torneos', filter=~Q(torneos__estado='cancelado'), distinct=True),
+    ).order_by('-inscritos', 'nombre')
+
+    dias = [0] * 7  # lunes a domingo
+    for fecha in Torneo.objects.exclude(estado='cancelado').values_list('fecha', flat=True):
+        dias[fecha.weekday()] += 1
+
+    datos = {
+        'juegos': [j.nombre for j in juegos],
+        'inscritos': [j.inscritos for j in juegos],
+        'torneos': [j.total_torneos for j in juegos],
+        'dias': dias,
+    }
+    mas_popular = juegos[0] if juegos and juegos[0].inscritos > 0 else None
+    return render(
+        request,
+        'torneos/torneo/estadisticas_generales.html',
+        {'datos': datos, 'mas_popular': mas_popular},
+    )

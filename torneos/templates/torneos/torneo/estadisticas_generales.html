@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Estadísticas generales{% endblock %}
+{% block content %}
+<h1 class="titulo-seccion">Estadísticas generales</h1>
+<p class="text-muted mb-4">Datos de todos los torneos (sin contar los cancelados).</p>
+
+{% if mas_popular %}
+<p class="fs-5">Juego más popular: <strong>{{ mas_popular.nombre }}</strong> ({{ mas_popular.inscritos }} inscripciones)</p>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Inscritos por juego</h2>
+      <canvas id="grafInscritos"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="h6 text-center">Torneos creados por juego</h2>
+      <canvas id="grafTorneos"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="border rounded p-3">
+      <h2 class="h6 text-center">Torneos por día de la semana</h2>
+      <canvas id="grafDias"></canvas>
+    </div>
+  </div>
+</div>
+
+{{ datos|json_script:"datos-generales" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const d = JSON.parse(document.getElementById('datos-generales').textContent);
+  const opcionesBarras = {
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+  };
+
+  new Chart(document.getElementById('grafInscritos'), {
+    type: 'bar',
+    data: { labels: d.juegos, datasets: [{ data: d.inscritos, backgroundColor: '#2f6fd0' }] },
+    options: opcionesBarras
+  });
+
+  new Chart(document.getElementById('grafTorneos'), {
+    type: 'bar',
+    data: { labels: d.juegos, datasets: [{ data: d.torneos, backgroundColor: '#198754' }] },
+    options: opcionesBarras
+  });
+
+  new Chart(document.getElementById('grafDias'), {
+    type: 'bar',
+    data: {
+      labels: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+      datasets: [{ data: d.dias, backgroundColor: '#fd7e14' }]
+    },
+    options: opcionesBarras
+  });
+</script>
+{% endblock %}
