@@ -70,9 +70,9 @@
           <div class="d-flex align-items-center gap-2">
             <span class="carta-tcg-precio">{% if t.costo %}${{ t.costo }}{% else %}Gratis{% endif %}</span>
             {% if t.estado == 'cancelado' %}<span class="badge bg-danger">Cancelado</span>
-            {% elif t.estado == 'finalizado' %}<span class="badge bg-secondary">Finalizado</span>
-            {% elif t.estado == 'en_progreso' %}<span class="badge bg-primary">En progreso</span>
-            {% else %}<span class="badge bg-success">Programado</span>{% endif %}
+            {% elif t.estado == 'finalizado' %}<span class="badge estado-finalizado">Finalizado</span>
+            {% elif t.estado == 'en_progreso' %}<span class="badge estado-en-progreso">En progreso</span>
+            {% else %}<span class="badge estado-programado">Programado</span>{% endif %}
           </div>
         </div>
 
@@ -91,7 +91,7 @@
         <div class="carta-tcg-caja-inferior">
           <h2 class="h6 fw-bold text-center mb-0 text-truncate carta-tcg-titulo" title="{{ t.nombre }}">{{ t.nombre }}</h2>
           <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-primary">Ver detalles</a>
+            <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-mc-azul">Ver detalles</a>
             {% if user.is_staff %}
             <a href="{% url 'lista_inscritos' t.pk %}" class="btn btn-sm btn-outline-dark">Inscritos</a>
             {% if t.estado == 'programado' %}

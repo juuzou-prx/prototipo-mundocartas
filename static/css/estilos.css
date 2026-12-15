@@ -198,3 +198,36 @@ a {
   background-color: var(--mc-azul);
   color: #ffffff;
 }
+
+
+/* Colores de etiquetas por estado */
+.badge.estado-programado { background-color: var(--mc-azul); color: #fff; }
+.badge.estado-en-progreso { background-color: #ffc107; color: #212529; }
+.badge.estado-finalizado { background-color: #198754; color: #fff; }
+.badge.etiqueta-tarde { background-color: #fd7e14; color: #111; }
+
+
+
+/* Botones con borde de color*/
+.btn-mc-verde, .btn-mc-azul, .btn-mc-gris, .btn-mc-rojo, .btn-mc-morado {
+  background-color: transparent;
+  border: 2px solid var(--c);
+  color: var(--c);
+}
+.btn-mc-verde:hover, .btn-mc-azul:hover, .btn-mc-gris:hover,
+.btn-mc-rojo:hover, .btn-mc-morado:hover,
+.btn-mc-verde:focus-visible, .btn-mc-azul:focus-visible, .btn-mc-gris:focus-visible,
+.btn-mc-rojo:focus-visible, .btn-mc-morado:focus-visible {
+  background-color: var(--c);
+  border-color: var(--c);
+  color: #fff;
+}
+.btn-mc-verde  { --c: #198754; }
+.btn-mc-azul   { --c: var(--mc-azul); }
+.btn-mc-gris   { --c: #6c757d; }
+.btn-mc-rojo   { --c: #dc3545; }
+.btn-mc-morado { --c: #5b2a86; }
+
+/* Versión rellena*/
+.btn-morado { background-color: #5b2a86; border-color: #5b2a86; color: #fff; }
+.btn-morado:hover { background-color: #47206a; border-color: #47206a; color: #fff; }
