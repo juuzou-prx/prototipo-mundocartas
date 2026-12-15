@@ -204,3 +204,8 @@ def torneo_finalizar(request, pk):
         messages.success(request, 'Torneo finalizado correctamente.')
         return redirect('torneo_lista')
     return render(request, 'torneos/torneo/finalizar.html', {'torneo': torneo})
+
+@staff_requerido
+def estadisticas_torneos(request):
+    torneos = Torneo.objects.filter(estado='finalizado').select_related('juego').order_by('-fecha', '-hora')
+    return render(request, 'torneos/torneo/estadisticas_seleccion.html', {'torneos': torneos})

@@ -52,6 +52,9 @@
                     <a class="nav-link dropdown-toggle" href="/torneos/">Torneos</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="/torneos/">Todos los torneos</a></li>
+                        {% if user.is_staff %}
+                        <li><a class="dropdown-item" href="{% url 'estadisticas_torneos' %}">Estadísticas</a></li>
+                        {% endif %}
                         <li><a class="dropdown-item" href="{% url 'mis_inscripciones' %}">Mis torneos</a></li>
                     </ul>
                 </li>
