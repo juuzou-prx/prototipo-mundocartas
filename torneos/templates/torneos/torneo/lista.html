@@ -89,7 +89,7 @@
         </div>
 
         <div class="carta-tcg-caja-inferior">
-          <h2 class="h5 mb-1 text-center fw-bold">{{ t.nombre }}</h2>
+          <h2 class="h6 fw-bold text-center mb-0 text-truncate carta-tcg-titulo" title="{{ t.nombre }}">{{ t.nombre }}</h2>
           <div class="d-flex flex-wrap justify-content-center gap-2">
             <a href="{% url 'torneo_detalle' t.pk %}" class="btn btn-sm btn-primary">Ver detalles</a>
             {% if user.is_staff %}

@@ -1,5 +1,10 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ torneo.nombre }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/torneo.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="row g-5 align-items-center">
@@ -21,7 +26,7 @@
       {% elif torneo.estado == 'en_progreso' %}<span class="badge bg-primary">En progreso</span>
       {% else %}<span class="badge bg-success">Programado</span>{% endif %}
     </p>
-    <h1 class="titulo-torneo">{{ torneo.nombre }}</h1>
+    <h1 class="titulo-torneo text-break texto-ajustado">{{ torneo.nombre }}</h1>
     <p class="text-muted fs-5 mb-0">
       <strong class="text-dark">Fecha:</strong> {{ torneo.fecha|date:"d/m/Y" }} a las {{ torneo.hora|time:"H:i" }}
     </p>
@@ -82,5 +87,5 @@
 
 <hr class="my-4">
 <h2 class="h5">Reglas</h2>
-<p class="text-muted">{{ torneo.reglas|default:"Sin reglas especificadas."|linebreaksbr }}</p>
+<p class="text-muted text-break texto-ajustado">{{ torneo.reglas|default:"Sin reglas especificadas."|linebreaksbr }}</p>
 {% endblock %}
