@@ -1,0 +1,140 @@
+{% load static %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500&display=swap">
+<style>
+  .mc-footer {
+    background: #101010;
+    color: #fff;
+    font-family: 'Jost', sans-serif;
+  }
+  .mc-footer a { text-decoration: none; }
+  .mc-footer ul { list-style: none; margin: 0; padding: 0; }
+
+  .mc-footer__principal {
+    display: grid;
+    grid-template-columns: minmax(0, 30fr) minmax(0, 27.5fr) minmax(0, 22.5fr) minmax(0, 20fr);
+    padding: 44px 48px 0;
+    min-height: 400px;
+  }
+  .mc-footer__logo img { display: block; width: 377px; max-width: 100%; height: auto; margin: -1px 0 0 -1px; }
+
+  .mc-footer h4 {
+    margin: 0 0 26px;
+    font-family: 'Roboto Condensed', 'Jost', sans-serif;
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 29px;
+    color: #fff;
+  }
+  .mc-footer li { display: flex; align-items: center; height: 29px; margin: 0 0 24px; }
+
+  .mc-footer__link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 17.6px;
+    color: #e8e8e8;
+    transition: color .2s ease, text-shadow .2s ease;
+  }
+  .mc-footer__link--contacto { color: #fff; }
+  .mc-footer__link:hover,
+  .mc-footer__link:focus-visible {
+    color: #fff;
+    text-shadow: 0 0 10px rgba(255, 255, 255, .45);
+  }
+  .mc-footer__icono { width: 20px; margin-right: 10px; text-align: center; font-size: 20px; }
+
+  .mc-footer__redes { display: flex; gap: 16px; margin-top: 37px; padding-left: 10px; }
+  .mc-footer__redes a { font-size: 20px; line-height: 1; color: #fff; transition: color .2s ease; }
+  .mc-footer__redes a:hover,
+  .mc-footer__redes a:focus-visible { color: #8f8f8f; }
+  .mc-footer__titulo-redes { margin-top: 1px; }
+
+  .mc-footer__copy {
+    border-top: 1px solid #343434;
+    padding: 7px 48px 0 47px;
+    height: 72px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    font-size: 17.6px;
+    color: #cfcfcf;
+  }
+  .mc-footer__copy strong { font-weight: 600; }
+
+  @media (min-width: 1700px) {
+    .mc-footer__titulo-redes { white-space: nowrap; }
+  }
+  @media (max-width: 991.98px) {
+    .mc-footer__principal { grid-template-columns: 1fr 1fr; gap: 40px 32px; padding: 40px 24px; }
+    .mc-footer__logo { grid-column: 1 / -1; }
+    .mc-footer__copy { padding: 0 24px; }
+  }
+  @media (max-width: 575.98px) {
+    .mc-footer__principal { grid-template-columns: 1fr; }
+    .mc-footer__logo img { width: 260px; }
+    .mc-footer__copy { height: auto; padding: 20px 24px; }
+  }
+</style>
+
+<footer class="mc-footer">
+  <div class="mc-footer__principal">
+
+    <div class="mc-footer__logo">
+      <a href="{% url 'torneo_lista' %}"><img src="{% static 'logo.png' %}" alt="Mundo Cartas"></a>
+    </div>
+
+    <div>
+      <h4>Nosotros</h4>
+      <ul>
+        <li>
+          <a class="mc-footer__link mc-footer__link--contacto" href="https://maps.app.goo.gl/2LA7LktQCkD7yS4A9" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-location-dot mc-footer__icono" aria-hidden="true"></i>General Lagos #476, Arica
+          </a>
+        </li>
+        <li>
+          <a class="mc-footer__link mc-footer__link--contacto" href="https://api.whatsapp.com/send?phone=56994730283&amp;text=Hola!" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp mc-footer__icono" aria-hidden="true"></i>+56 9 9473 0283
+          </a>
+        </li>
+        <li>
+          <a class="mc-footer__link mc-footer__link--contacto" href="mailto:mundocartasarica@gmail.com">
+            <i class="fa-regular fa-envelope mc-footer__icono" aria-hidden="true"></i>mundocartasarica@gmail.com
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Ayuda</h4>
+      <ul>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/reembolso_devoluciones/" target="_blank" rel="noopener noreferrer">Cambios y devoluciones</a></li>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/politicas-de-despacho/" target="_blank" rel="noopener noreferrer">Información de Despachos</a></li>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/politica-de-privacidad/" target="_blank" rel="noopener noreferrer">Políticas de privacidad</a></li>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/terminos-y-condiciones/" target="_blank" rel="noopener noreferrer">Términos y Condiciones</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4>Información adicional</h4>
+      <ul>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/calendario-de-torneos/" target="_blank" rel="noopener noreferrer">Calendario de Torneos</a></li>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/como-comprar/" target="_blank" rel="noopener noreferrer">¿Cómo comprar?</a></li>
+        <li><a class="mc-footer__link" href="https://mundocartas.cl/documentos" target="_blank" rel="noopener noreferrer">Documentos útiles</a></li>
+      </ul>
+      <h4 class="mc-footer__titulo-redes">Síguenos en nuestras redes sociales</h4>
+      <div class="mc-footer__redes">
+        <a href="https://web.facebook.com/Mundocartas/" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+        <a href="https://www.instagram.com/mundo_cartas/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+        <a href="https://www.youtube.com/@mundocartas41" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube" aria-hidden="true"></i></a>
+        <a href="https://www.tiktok.com/@mundocartaschi" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fa-brands fa-tiktok" aria-hidden="true"></i></a>
+        <a href="https://discord.gg/Z7pXjZgyY" target="_blank" rel="noopener noreferrer" aria-label="Discord"><i class="fa-brands fa-discord" aria-hidden="true"></i></a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mc-footer__copy">
+    <span>© 2026 <strong>Mundo Cartas</strong>.</span>
+  </div>
+</footer>
