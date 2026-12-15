@@ -96,7 +96,7 @@
             <a href="{% url 'lista_inscritos' t.pk %}" class="btn btn-sm btn-outline-dark">Inscritos</a>
             {% if t.estado == 'programado' %}
               {% if t.puede_iniciar %}
-              <a href="{% url 'torneo_iniciar' t.pk %}" class="btn btn-sm btn-success"
+              <a href="{% url 'torneo_iniciar' t.pk %}" class="btn btn-sm btn-mc-verde"
                  data-bs-toggle="modal" data-bs-target="#modalConfirmar"
                  data-accion="{% url 'torneo_iniciar' t.pk %}"
                  data-titulo="Iniciar torneo"
@@ -106,12 +106,12 @@
               <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Se puede iniciar desde 30 minutos antes de la hora">Iniciar</button>
               {% endif %}
             {% elif t.estado == 'en_progreso' %}
-            <a href="{% url 'torneo_finalizar' t.pk %}" class="btn btn-sm btn-success"
+            <a href="{% url 'torneo_finalizar' t.pk %}" class="btn btn-sm btn-mc-rojo"
                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
                data-accion="{% url 'torneo_finalizar' t.pk %}"
                data-titulo="Finalizar torneo"
                data-mensaje="¿Seguro que quieres finalizar «{{ t.nombre }}»? Quedará con estado Finalizado y ya no se podrá volver a cambiar."
-               data-boton="Sí, finalizar torneo" data-estilo="btn-success">Finalizar</a>
+               data-boton="Sí, finalizar torneo" data-estilo="btn-danger">Finalizar</a>
             {% endif %}
             {% endif %}
           </div>
