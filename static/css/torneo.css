@@ -87,3 +87,23 @@
   flex-direction: column;
   gap: 8px;
 }
+
+
+
+.carta-tcg-interior,
+.carta-tcg-caja-inferior {
+  min-width: 0;
+}
+
+.carta-tcg-titulo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+
+.texto-ajustado {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

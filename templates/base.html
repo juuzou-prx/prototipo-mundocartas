@@ -84,7 +84,7 @@
 
     {% if user.is_authenticated %}
     <div class="modal fade" id="modalConfirmar" tabindex="-1" aria-labelledby="modalConfirmarTitulo" aria-hidden="true">
-      <div class="modal-dialog">
+      <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <form method="post" id="modalConfirmarForm">
             {% csrf_token %}
