@@ -1,0 +1,68 @@
+<style>
+  .pw-toggle {
+    position: absolute;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #6c757d;
+  }
+  .pw-toggle:hover { color : #212529; }
+  .pw-toggle:focus-visible {
+    outline: 2px solid #212529;
+    outline-offset: -4px;
+    border-radius: 0.375rem;
+  }
+</style>
+<script>
+  (function () {
+    var SEGUNDOS_VISIBLE = 5;
+    var ATRIBUTOS = 'width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" ' +
+                    'stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    var OJO = '<svg ' + ATRIBUTOS + '><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/></svg>';
+    var OJO_TACHADO = '<svg ' + ATRIBUTOS + '><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z"/><circle cx="8" cy="8" r="2.2"/><line x1="2" y1="14" x2="14" y2="2"/></svg>';
+
+    document.querySelectorAll('form input[type="password"]').forEach(function (input) {
+        var contenedor = input.parentElement;
+        contenedor.style.position = 'relative';
+        input.style.paddingRight = '2.75rem';
+
+        var boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'pw-toggle';
+        boton.style.top = input.offsetTop + 'px';
+        boton.style.height = input.offsetHeight + 'px';
+        contenedor.appendChild(boton);
+
+        var temporizador = null;
+
+        function ocultar() {
+            clearTimeout(temporizador);
+            input.type = 'password';
+            boton.innerHTML = OJO;
+            boton.setAttribute('aria-pressed', 'false');
+            boton.setAttribute('aria-label', 'Mostrar contraseña');
+            boton.title = 'Mostrar contraseña';
+        }
+
+        function mostrar() {
+            input.type = 'text';
+            boton.innerHTML = OJO_TACHADO;
+            boton.setAttribute('aria-pressed', 'true');
+            boton.setAttribute('aria-label', 'Ocultar contraseña');
+            boton.title = 'Ocultar contraseña';
+            temporizador = setTimeout(ocultar, SEGUNDOS_VISIBLE * 1000);
+        }
+
+        boton.addEventListener('click', function () {
+            if (input.type === 'password') { mostrar(); } else { ocultar(); }
+        });
+        if (input.form) { input.form.addEventListener('submit', ocultar); }
+        ocultar();
+    });
+  })();
+</script>
